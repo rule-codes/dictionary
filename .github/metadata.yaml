@@ -1,0 +1,8 @@
+description: "Dictionary<S> — an insertion-ordered hash dictionary generic over its storage column; copyability flows from the column (move-only by default, opt-in copy-on-write via Shared)."
+topics:
+  - molecules
+  - dictionary
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: molecules
