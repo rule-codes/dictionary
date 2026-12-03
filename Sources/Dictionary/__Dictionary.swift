@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +7,7 @@ internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -46,12 +46,9 @@ extension __Dictionary where S: ~Copyable {
         value: consuming V
     ) -> V?
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withUnique(consuming: Hash.Entry(key: key, value: value)) { column, entry in
             if let slot = column.position(
@@ -94,12 +91,9 @@ extension __Dictionary where S: ~Copyable {
     @inlinable
     public func contains<K: Swift::Hashable & ~Copyable, V: ~Copyable>(key: borrowing K) -> Bool
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withColumn { column in
             column.position(
@@ -142,12 +136,9 @@ extension __Dictionary where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R?
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withColumn { column -> R? in
             guard
@@ -198,12 +189,9 @@ extension __Dictionary where S: ~Copyable {
         _ body: (inout V) -> R
     ) -> R?
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withUnique { column -> R? in
             guard
@@ -252,12 +240,9 @@ extension __Dictionary where S: ~Copyable {
         forKey key: borrowing K
     ) -> V?
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withUnique { column -> V? in
             guard
@@ -290,16 +275,13 @@ extension __Dictionary where S: ~Copyable {
     @inlinable
     public mutating func removeAll<K: Swift::Hashable, V>(keepingCapacity: Bool = true)
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >(minimumCapacity: capacity)
@@ -311,16 +293,13 @@ extension __Dictionary where S: ~Copyable {
         keepingCapacity: Bool = true
     )
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >(minimumCapacity: capacity)
@@ -347,12 +326,9 @@ extension __Dictionary where S: ~Copyable {
         _ body: (borrowing K, borrowing V) -> Void
     )
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         store.withColumn { column in
             column.forEach { entry in body(entry.key, entry.value) }

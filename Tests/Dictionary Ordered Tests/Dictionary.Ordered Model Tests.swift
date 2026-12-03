@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Dictionary
 import Dictionary_Ordered
@@ -8,7 +8,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -18,7 +18,7 @@ private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
 
 private typealias MoveOrdered<K: Swift::Hashable & ~Copyable, V: ~Copyable> = Dictionary<K, V>.Ordered
 private typealias CoWOrdered<K: Swift::Hashable, V> = __DictionaryOrdered<
-    Ownership.Shared<Hash.Entry<K, V>, EntryColumn<K, V>>
+    Buffer<EntryColumn<K, V>>.Shared
 >
 
 private struct Key: Swift::Hashable {

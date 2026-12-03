@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Dictionary
 import Hash_Indexed_Primitive
@@ -9,7 +9,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -23,7 +23,7 @@ private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
 private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Dictionary::Dictionary<K, V>
 private typealias CoWDictionary<K: Swift::Hashable, V> = __Dictionary<
-    Ownership.Shared<Hash.Entry<K, V>, EntryColumn<K, V>>
+    Buffer<EntryColumn<K, V>>.Shared
 >
 
 enum `Dictionary Tests` {}
@@ -36,7 +36,7 @@ extension `Dictionary Tests` {
         func `the shared entry column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Ownership.Shared(
+                    Buffer<EntryColumn<Int, Int>>.Shared(
                         EntryColumn<Int, Int>(minimumCapacity: Index<Hash.Entry<Int, Int>>.Count(4))
                     )
                 },
@@ -251,7 +251,7 @@ extension `Dictionary Tests` {
             DictProbe2.reset()
             do {
                 var d = __Dictionary<
-                    Ownership.Shared<Hash.Entry<Int, DictItem2>, EntryColumn<Int, DictItem2>>
+                    Buffer<EntryColumn<Int, DictItem2>>.Shared
                 >(minimumCapacity: 4)
                 d.insert(key: 7, value: DictItem2(70))
                 d.insert(key: 8, value: DictItem2(80))

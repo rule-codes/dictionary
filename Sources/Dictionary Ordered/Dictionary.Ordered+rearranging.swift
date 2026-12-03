@@ -1,12 +1,12 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Dictionary
 public import Dictionary_Ordered_Core
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
 public import Memory
 public import Memory_Allocator
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 
 extension __DictionaryOrdered where S: ~Copyable {
@@ -15,7 +15,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public mutating func removeAll<K: Swift::Hashable, V>(
         where shouldBeRemoved: (borrowing K, borrowing V) -> Bool
     )
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         var kept = Self()
         var removed = false
         forEach { key, value in
@@ -35,7 +35,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         value: V,
         atRank rank: Int
     ) -> V?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         if contains(key: key) {
             return insert(key: key, value: value)
         }

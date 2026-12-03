@@ -1,11 +1,11 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Dictionary
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
 public import Memory
 public import Memory_Allocator
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Store
 
@@ -21,5 +21,5 @@ where
     S: Store.`Protocol` & Buffer.`Protocol`
 {
 
-    public typealias Shared = __DictionaryOrdered<Ownership.Shared<S.Element, S>>
+    public typealias Shared = __DictionaryOrdered<Buffer<S>.Shared>
 }

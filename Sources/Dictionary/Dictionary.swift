@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +7,7 @@ internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -53,15 +53,12 @@ extension __Dictionary where S: ~Copyable {
         minimumCapacity: Tagged<Hash.Entry<K, V>, Cardinal> = .zero
     )
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Hash.Indexed<
                     Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>
                         .Linear
@@ -75,15 +72,12 @@ extension __Dictionary where S: ~Copyable {
         minimumCapacity: Tagged<Hash.Entry<K, V>, Cardinal> = .zero
     )
     where
-        S == Ownership.Shared<
-            Hash.Entry<K, V>,
-            Hash.Indexed<
+        S == Buffer<Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >
-        >
+            >>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Hash.Indexed<
                     Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>
                         .Linear

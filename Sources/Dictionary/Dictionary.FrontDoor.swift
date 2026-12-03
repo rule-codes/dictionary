@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
 public import Memory

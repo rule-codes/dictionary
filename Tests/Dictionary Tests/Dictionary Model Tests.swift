@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 public import Buffer_Test_Support
 import Dictionary
 import Hash_Table_Test_Support
@@ -7,7 +7,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -21,7 +21,7 @@ private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
 private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Dictionary::Dictionary<K, V>
 private typealias CoWDictionary<K: Swift::Hashable, V> = __Dictionary<
-    Ownership.Shared<Hash.Entry<K, V>, EntryColumn<K, V>>
+    Buffer<EntryColumn<K, V>>.Shared
 >
 
 extension Model.Element.Tracked: @retroactive Swift::Hashable {

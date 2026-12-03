@@ -1,5 +1,5 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 public import Dictionary
 public import Dictionary_Ordered_Core
@@ -10,7 +10,7 @@ public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
 import Ordinal
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -44,7 +44,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         key: consuming K,
         value: consuming V
     ) -> V?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withUnique(consuming: Hash.Entry(key: key, value: value)) { column, entry in
             if let slot = column.position(
                 matching: Hash.Value(_unchecked: entry.hashValue),
@@ -81,7 +81,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public func contains<K: Swift::Hashable & ~Copyable, V: ~Copyable>(key: borrowing K) -> Bool
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             column.position(
                 matching: Hash.Value(_unchecked: key.hashValue),
@@ -118,7 +118,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         forKey key: borrowing K,
         _ body: (borrowing V) -> R
     ) -> R?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column -> R? in
             guard
                 let slot = column.position(
@@ -163,7 +163,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         forKey key: borrowing K,
         _ body: (inout V) -> R
     ) -> R?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withUnique { column -> R? in
             guard
                 let slot = column.position(
@@ -206,7 +206,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public mutating func removeValue<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         forKey key: borrowing K
     ) -> V?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withUnique { column -> V? in
             guard
                 let entry = column.remove(
@@ -233,10 +233,10 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public mutating func removeAll<K: Swift::Hashable, V>(keepingCapacity: Bool = true)
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>(minimumCapacity: capacity)
         )
     }
@@ -245,10 +245,10 @@ extension __DictionaryOrdered where S: ~Copyable {
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         keepingCapacity: Bool = true
     )
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>(minimumCapacity: capacity)
         )
     }
@@ -268,7 +268,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func forEach<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         _ body: (borrowing K, borrowing V) -> Void
     )
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             column.forEach { entry in body(entry.key, entry.value) }
         }
@@ -288,7 +288,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public subscript<K: Swift::Hashable, V>(key: K) -> V?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         get { withValue(forKey: key) { $0 } }
         set {
             if let newValue {
@@ -301,7 +301,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public mutating func set<K: Swift::Hashable, V>(_ key: K, _ value: V)
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         insert(key: key, value: value)
     }
 }
@@ -326,7 +326,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func index<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         forKey key: borrowing K
     ) -> Index::Index<Hash.Entry<K, V>>?
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             column.position(
                 matching: Hash.Value(_unchecked: key.hashValue),
@@ -357,7 +357,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func key<K: Swift::Hashable, V: ~Copyable>(
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> K
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             precondition(
                 position < column.count.map(Ordinal.init),
@@ -383,7 +383,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func value<K: Swift::Hashable & ~Copyable, V>(
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> V
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             precondition(
                 position < column.count.map(Ordinal.init),
@@ -409,7 +409,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func entry<K: Swift::Hashable, V>(
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> (key: K, value: V)
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             precondition(
                 position < column.count.map(Ordinal.init),
@@ -437,7 +437,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<Hash.Entry<K, V>>,
         _ body: (borrowing V) -> R
     ) -> R
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withColumn { column in
             precondition(
                 position < column.count.map(Ordinal.init),
@@ -468,7 +468,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<Hash.Entry<K, V>>,
         _ body: (inout V) -> R
     ) -> R
-    where S == Ownership.Shared<Hash.Entry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>> {
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
         store.withUnique { column in
             precondition(
                 position < column.count.map(Ordinal.init),

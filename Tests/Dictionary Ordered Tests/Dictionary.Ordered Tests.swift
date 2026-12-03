@@ -1,5 +1,5 @@
 import Buffer
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Dictionary
 import Dictionary_Ordered
@@ -9,7 +9,7 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -19,7 +19,7 @@ private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
 
 private typealias MoveOrdered<K: Swift::Hashable & ~Copyable, V: ~Copyable> = Dictionary<K, V>.Ordered
 private typealias CoWOrdered<K: Swift::Hashable, V> = __DictionaryOrdered<
-    Ownership.Shared<Hash.Entry<K, V>, EntryColumn<K, V>>
+    Buffer<EntryColumn<K, V>>.Shared
 >
 
 private func rank(_ n: UInt) -> Index<Hash.Entry<Int, Int>> {
@@ -36,7 +36,7 @@ extension `Dictionary.Ordered Tests` {
         func `the shared entry column obeys the seam ledger laws`() {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
-                    Ownership.Shared(
+                    Buffer<EntryColumn<Int, Int>>.Shared(
                         EntryColumn<Int, Int>(minimumCapacity: Index<Hash.Entry<Int, Int>>.Count(4))
                     )
                 },
@@ -381,7 +381,7 @@ extension `Dictionary.Ordered Tests` {
             OrderedProbe2.reset()
             do {
                 var d = __DictionaryOrdered<
-                    Ownership.Shared<Hash.Entry<Int, OrderedItem2>, EntryColumn<Int, OrderedItem2>>
+                    Buffer<EntryColumn<Int, OrderedItem2>>.Shared
                 >(minimumCapacity: 4)
                 d.insert(key: 7, value: OrderedItem2(70))
                 d.insert(key: 8, value: OrderedItem2(80))
