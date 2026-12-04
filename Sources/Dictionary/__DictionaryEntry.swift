@@ -43,6 +43,6 @@ extension __DictionaryEntry where Key: ~Copyable, Value: ~Copyable {
 
 extension Hash {
 
-    @available(*, deprecated, message: "rewrite: __DictionaryEntry<$0, $1>")
+    @available(*, deprecated, renamed: "__DictionaryEntry")
     public typealias Entry<Key: Swift::Hashable & ~Copyable, Value: ~Copyable> = __DictionaryEntry<Key, Value>
 }
