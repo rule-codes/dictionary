@@ -16,7 +16,7 @@ private typealias HeapStorage<E: ~Copyable> =
     Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>
 
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Hash.Indexed<Buffer<HeapStorage<Hash.Entry<K, V>>>.Linear>
+    Hash.Indexed<Buffer<HeapStorage<__DictionaryEntry<K, V>>>.Linear>
 
 private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Dictionary::Dictionary<K, V>
@@ -121,7 +121,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.dictionary = MoveDictionary<Key, Model.Element.Tracked>(
-            minimumCapacity: Index<Hash.Entry<Key, Model.Element.Tracked>>.Count(
+            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(
                 UInt(rng.below(17))
             )
         )
@@ -181,7 +181,7 @@ extension DirectStream {
         let index = rng.below(model.entries.count)
         let entry = model.entries[index]
         verdict.record("remove k=\(entry.key) @\(index)")
-        if let removed = dictionary.removeValue(forKey: Key(id: entry.key, group: entry.group)) {
+        if let removed = dictionary.remove(forKey: Key(id: entry.key, group: entry.group)) {
             if removed.id != entry.value {
                 verdict.diverged([
                     "removeValue(k \(entry.key)) returned value id \(removed.id), model \(entry.value)"
@@ -196,7 +196,7 @@ extension DirectStream {
     mutating func removeAbsent() {
         let key = freshKey()
         verdict.record("absent k=\(key.id)")
-        if let removed = dictionary.removeValue(forKey: key) {
+        if let removed = dictionary.remove(forKey: key) {
             verdict.diverged([
                 "removeValue of never-inserted key \(key.id) returned value id \(removed.id)"
             ])
@@ -222,7 +222,7 @@ extension DirectStream {
     mutating func readValue() {
         let entry = model.entries[rng.below(model.entries.count)]
         verdict.record("read k=\(entry.key)")
-        let value = dictionary.withValue(forKey: Key(id: entry.key, group: entry.group)) {
+        let value = dictionary.peek(forKey: Key(id: entry.key, group: entry.group)) {
             (value: borrowing Model.Element.Tracked) in
             value.id
         }
@@ -239,7 +239,7 @@ extension DirectStream {
         let valueID = mintValueID()
         verdict.record("mutate k=\(entry.key) v=\(entry.value)→\(valueID)")
         let census = self.census
-        let previous = dictionary.withMutableValue(forKey: Key(id: entry.key, group: entry.group)) {
+        let previous = dictionary.modify(forKey: Key(id: entry.key, group: entry.group)) {
             (slot: inout Model.Element.Tracked) -> Int in
             let old = slot.id
             slot = Model.Element.Tracked(id: valueID, group: 0, census: census)
@@ -275,14 +275,14 @@ extension DirectStream {
     mutating func wipe() {
         let keep = rng.chance(50)
         verdict.record("wipe keep=\(keep)")
-        dictionary.removeAll(keepingCapacity: keep)
+        dictionary.removeAll(capacity: keep ? .kept : .released)
         model.removeAll()
     }
 
     func audit() -> [String] {
         var findings: [String] = []
         if dictionary.count
-            != Index<Hash.Entry<Key, Model.Element.Tracked>>.Count(UInt(model.entries.count))
+            != Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(UInt(model.entries.count))
         {
             findings.append("count: dictionary \(dictionary.count), model \(model.entries.count)")
         }
@@ -326,11 +326,13 @@ extension DirectStream {
 
     mutating func run() {
         let operations = Model.operations(default: 800)
-        for op in 0..<operations where verdict.isClean {
+        var op = 0
+        while op < operations, verdict.isClean {
             step()
             if Model.shouldAudit(op: op, of: operations) {
                 verdict.diverged(audit())
             }
+            op += 1
         }
     }
 
@@ -367,7 +369,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWDictionary<Key, Value>(
-                minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(UInt(rng.below(9)))
+                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(UInt(rng.below(9)))
             )
         ]
         self.models = [Reference()]
@@ -441,7 +443,7 @@ extension FleetStream {
         let index = rng.below(models[target].entries.count)
         let entry = models[target].entries[index]
         verdict.record("remove[\(target)] k=\(entry.key)")
-        if let removed = siblings[target].removeValue(
+        if let removed = siblings[target].remove(
             forKey: Key(id: entry.key, group: entry.group)
         ) {
             if removed.id != entry.value {
@@ -458,7 +460,7 @@ extension FleetStream {
     mutating func readValue(on target: Int) {
         let entry = models[target].entries[rng.below(models[target].entries.count)]
         verdict.record("read[\(target)] k=\(entry.key)")
-        let value = siblings[target].withValue(forKey: Key(id: entry.key, group: entry.group)) {
+        let value = siblings[target].peek(forKey: Key(id: entry.key, group: entry.group)) {
             (value: borrowing Value) in
             value.id
         }
@@ -474,7 +476,7 @@ extension FleetStream {
         let entry = models[target].entries[index]
         let value = freshValue()
         verdict.record("mutate[\(target)] k=\(entry.key) v=\(entry.value)→\(value.id)")
-        let previous = siblings[target].withMutableValue(
+        let previous = siblings[target].modify(
             forKey: Key(id: entry.key, group: entry.group)
         ) { (slot: inout Value) -> Int in
             let old = slot.id
@@ -513,7 +515,7 @@ extension FleetStream {
     mutating func wipe(_ target: Int) {
         let keep = rng.chance(50)
         verdict.record("wipe[\(target)] keep=\(keep)")
-        siblings[target].removeAll(keepingCapacity: keep)
+        siblings[target].removeAll(capacity: keep ? .kept : .released)
         models[target].removeAll()
     }
 
@@ -521,7 +523,7 @@ extension FleetStream {
         var findings: [String] = []
         for (index, model) in models.enumerated() {
             if siblings[index].count
-                != Index<Hash.Entry<Key, Value>>.Count(UInt(model.entries.count))
+                != Index<__DictionaryEntry<Key, Value>>.Count(UInt(model.entries.count))
             {
                 findings.append(
                     "sibling \(index) count \(siblings[index].count), model \(model.entries.count)"
@@ -623,7 +625,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.Unit {
         let census = Model.Census()
         do {
             var dictionary = MoveDictionary<Model.Element.Tracked, Int>(
-                minimumCapacity: Index<Hash.Entry<Model.Element.Tracked, Int>>.Count(4)
+                minimumCapacity: Index<__DictionaryEntry<Model.Element.Tracked, Int>>.Count(4)
             )
             dictionary.insert(
                 key: Model.Element.Tracked(id: 7, group: 1, census: census),
@@ -636,7 +638,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.Unit {
             #expect(displaced == 100)
             let diedMid = census.died.sorted()
             #expect(diedMid == [1])
-            let read = dictionary.withValue(
+            let read = dictionary.peek(
                 forKey: Model.Element.Tracked(id: 7, group: 1, census: census)
             ) { (value: borrowing Int) in
                 copy value
@@ -653,7 +655,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `upsert preserves insertion order across the whole walk`() {
         let census = Model.Census()
         var dictionary = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(8)
+            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
         )
         (0..<5).forEach { id in
             dictionary.insert(
@@ -676,7 +678,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `forking after removeAll keeps both siblings independently mutable`() {
         let census = Model.Census()
         var first = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(4)
+            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         first.removeAll()
@@ -696,19 +698,19 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `mutating one sibling's value leaves the other's value intact`() {
         let census = Model.Census()
         var first = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(4)
+            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         var second = first
 
-        _ = second.withMutableValue(forKey: Key(id: 1, group: 0)) { (slot: inout Value) in
+        _ = second.modify(forKey: Key(id: 1, group: 0)) { (slot: inout Value) in
             slot = Value(id: 20, census: census)
         }
 
-        let firstValue = first.withValue(forKey: Key(id: 1, group: 0)) { (value: borrowing Value) in
+        let firstValue = first.peek(forKey: Key(id: 1, group: 0)) { (value: borrowing Value) in
             value.id
         }
-        let secondValue = second.withValue(forKey: Key(id: 1, group: 0)) {
+        let secondValue = second.peek(forKey: Key(id: 1, group: 0)) {
             (value: borrowing Value) in value.id
         }
         #expect(firstValue == 10)

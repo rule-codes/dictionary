@@ -18,7 +18,7 @@ private typealias HeapStorage<E: ~Copyable> =
     Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>
 
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Hash.Indexed<Buffer<HeapStorage<Hash.Entry<K, V>>>.Linear>
+    Hash.Indexed<Buffer<HeapStorage<__DictionaryEntry<K, V>>>.Linear>
 
 private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Dictionary::Dictionary<K, V>
@@ -37,10 +37,10 @@ extension `Dictionary Tests` {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
                     Buffer<EntryColumn<Int, Int>>.Shared(
-                        EntryColumn<Int, Int>(minimumCapacity: Index<Hash.Entry<Int, Int>>.Count(4))
+                        EntryColumn<Int, Int>(minimumCapacity: Index<__DictionaryEntry<Int, Int>>.Count(4))
                     )
                 },
-                element: { Hash.Entry(key: $0, value: $0) }
+                element: { __DictionaryEntry(key: $0, value: $0) }
             )
             #expect(violations.isEmpty, "\(violations)")
         }
@@ -53,19 +53,17 @@ extension `Dictionary Tests` {
                 direct.insert(key: i &* 3, value: i)
                 i += 1
             }
-            _ = direct.removeValue(forKey: 9)
-            _ = direct.removeValue(forKey: 0)
+            _ = direct.remove(forKey: 9)
+            _ = direct.remove(forKey: 0)
             direct.insert(key: 6, value: 99)
-            let violations = direct.take().checkCoherence()
+            let violations = coherence(of: direct.take())
             #expect(violations.isEmpty, "\(violations)")
         }
     }
 }
 
-extension Hash.Indexed<Buffer<HeapStorage<Hash.Entry<Int, Int>>>.Linear> {
-    fileprivate borrowing func checkCoherence() -> [String] {
-        Hash.Coherence.violations(self)
-    }
+private func coherence(of table: borrowing Hash.Indexed<Buffer<HeapStorage<__DictionaryEntry<Int, Int>>>.Linear>) -> [String] {
+    Hash.Coherence.violations(table)
 }
 
 extension `Dictionary Tests` {
@@ -73,7 +71,7 @@ extension `Dictionary Tests` {
     struct `Dictionary Core Tests` {
 
         @Test
-        func `insert, displaced hand-back, contains, removeValue, counts`() {
+        func `insert, displaced hand-back, contains, remove, counts`() {
             var d = MoveDictionary<Int, Int>(minimumCapacity: 4)
             let isEmpty = d.isEmpty
             #expect(isEmpty)
@@ -87,31 +85,31 @@ extension `Dictionary Tests` {
             let hasNot = d.contains(key: 40)
             #expect(has)
             #expect(!hasNot)
-            let removed = d.removeValue(forKey: 20)
+            let removed = d.remove(forKey: 20)
             #expect(removed == 200)
-            let absent = d.removeValue(forKey: 20)
+            let absent = d.remove(forKey: 20)
             #expect(absent == nil)
             let n = d.count
-            #expect(n == Index<Hash.Entry<Int, Int>>.Count(2))
+            #expect(n == Index<__DictionaryEntry<Int, Int>>.Count(2))
         }
 
         @Test
-        func `withValue reads; withMutableValue mutates in place behind the stable key`() {
+        func `peek reads; modify mutates in place behind the stable key`() {
             var d = MoveDictionary<Int, Int>(minimumCapacity: 4)
             d.insert(key: 1, value: 10)
-            let read = d.withValue(forKey: 1) { $0 }
+            let read = d.peek(forKey: 1) { $0 }
             #expect(read == 10)
-            let missing = d.withValue(forKey: 2) { $0 }
+            let missing = d.peek(forKey: 2) { $0 }
             #expect(missing == nil)
-            let old = d.withMutableValue(forKey: 1) { value -> Int in
+            let old = d.modify(forKey: 1) { value -> Int in
                 let was = value
                 value += 5
                 return was
             }
             #expect(old == 10)
-            let now = d.withValue(forKey: 1) { $0 }
+            let now = d.peek(forKey: 1) { $0 }
             #expect(now == 15)
-            let absent: Void? = d.withMutableValue(forKey: 9) { $0 += 1 }
+            let absent: Void? = d.modify(forKey: 9) { $0 += 1 }
             #expect(absent == nil)
         }
 
@@ -123,12 +121,12 @@ extension `Dictionary Tests` {
                 d.insert(key: i, value: i &* 10)
                 i += 1
             }
-            _ = d.removeValue(forKey: 5)
+            _ = d.remove(forKey: 5)
             d.insert(key: 3, value: 999)
             var keys: [Int] = []
             d.forEach { key, _ in keys.append(key) }
             #expect(keys == [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11])
-            let replaced = d.withValue(forKey: 3) { $0 }
+            let replaced = d.peek(forKey: 3) { $0 }
             #expect(replaced == 999)
         }
 
@@ -138,7 +136,7 @@ extension `Dictionary Tests` {
             d.insert(key: 1, value: 10)
             d.insert(key: 2, value: 20)
             var c = d.clone()
-            _ = c.removeValue(forKey: 1)
+            _ = c.remove(forKey: 1)
             let mineHas = d.contains(key: 1)
             let theirsHas = c.contains(key: 1)
             #expect(mineHas)
@@ -147,7 +145,7 @@ extension `Dictionary Tests` {
             let isEmpty = d.isEmpty
             #expect(isEmpty)
             d.insert(key: 7, value: 70)
-            let v7 = d.withValue(forKey: 7) { $0 }
+            let v7 = d.peek(forKey: 7) { $0 }
             #expect(v7 == 70)
         }
     }
@@ -165,8 +163,8 @@ extension `Dictionary Tests` {
             a.insert(key: 2, value: 20)
             let mine = a.count
             let theirs = b.count
-            #expect(mine == Index<Hash.Entry<Int, Int>>.Count(2))
-            #expect(theirs == Index<Hash.Entry<Int, Int>>.Count(1))
+            #expect(mine == Index<__DictionaryEntry<Int, Int>>.Count(2))
+            #expect(theirs == Index<__DictionaryEntry<Int, Int>>.Count(1))
             let aHas2 = a.contains(key: 2)
             let bHas2 = b.contains(key: 2)
             #expect(aHas2)
@@ -178,9 +176,9 @@ extension `Dictionary Tests` {
             var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
             a.insert(key: 1, value: 10)
             let b = a
-            _ = a.withMutableValue(forKey: 1) { $0 = 11 }
-            let mine = a.withValue(forKey: 1) { $0 }
-            let theirs = b.withValue(forKey: 1) { $0 }
+            _ = a.modify(forKey: 1) { $0 = 11 }
+            let mine = a.peek(forKey: 1) { $0 }
+            let theirs = b.peek(forKey: 1) { $0 }
             #expect(mine == 11)
             #expect(theirs == 10)
         }
@@ -191,7 +189,7 @@ extension `Dictionary Tests` {
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
-            let removed = a.removeValue(forKey: 1)
+            let removed = a.remove(forKey: 1)
             #expect(removed == 10)
             let bStillHas = b.contains(key: 1)
             #expect(bStillHas)
@@ -235,7 +233,7 @@ extension `Dictionary Tests` {
                 } else {
                     Issue.record("expected the displaced value")
                 }
-                if let removed: DictItem = d.removeValue(forKey: 2) {
+                if let removed: DictItem = d.remove(forKey: 2) {
                     let id = removed.id
                     #expect(id == 20)
                 } else {
@@ -256,7 +254,7 @@ extension `Dictionary Tests` {
                 d.insert(key: 7, value: DictItem2(70))
                 d.insert(key: 8, value: DictItem2(80))
                 let n = d.count
-                #expect(n == Index<Hash.Entry<Int, DictItem2>>.Count(2))
+                #expect(n == Index<__DictionaryEntry<Int, DictItem2>>.Count(2))
             }
             let all = DictProbe2.destroyedSorted
             #expect(all == [70, 80])
@@ -273,6 +271,7 @@ private struct DictItem: ~Copyable {
 private enum DictProbe {}
 
 extension DictProbe {
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -288,6 +287,7 @@ private struct DictItem2: ~Copyable {
 private enum DictProbe2 {}
 
 extension DictProbe2 {
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }

@@ -4,10 +4,10 @@ Use this package when you need a hash map whose keys and values may be `~Copyabl
 
 ## Laws
 
-- Hashing and equality of `Hash.Entry<Key, Value>` look only at the key. The value is ignored.
+- Hashing and equality of `Dictionary<Key, Value>.Entry` look only at the key. The value is ignored.
 - `forEach` visits entries in the order they were first inserted. This order holds when the store grows and when entries are removed.
 - `insert` on a key that is already present keeps the entry where it is. It also keeps the key instance that was stored first and drops the key just passed in. It returns the replaced value.
-- `removeValue(forKey:)` keeps the remaining entries in their order by moving every later entry down one place. Its cost grows with the number of entries after the removed one.
-- In the shared form, `insert`, `withMutableValue` and `removeValue(forKey:)` copy the store first whenever another copy still shares it. Other copies never see the change.
-- In the shared form, `removeAll` always swaps in a new store and never clears the shared one. With `keepingCapacity`, the new store is given the old capacity.
+- `remove(forKey:)` keeps the remaining entries in their order by moving every later entry down one place. Its cost grows with the number of entries after the removed one.
+- In the shared form, `insert`, `modify(forKey:_:)` and `remove(forKey:)` copy the store first whenever another copy still shares it. Other copies never see the change.
+- In the shared form, `removeAll` always swaps in a new store and never clears the shared one. With `capacity: .kept`, the default, the new store is given the old capacity.
 - `clone()` returns a copy with its own store. Changes to either one never reach the other.

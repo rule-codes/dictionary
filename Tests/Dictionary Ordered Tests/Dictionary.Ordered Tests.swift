@@ -15,14 +15,14 @@ import Tagged
 import Testing
 
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>
+    Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>
 
 private typealias MoveOrdered<K: Swift::Hashable & ~Copyable, V: ~Copyable> = Dictionary<K, V>.Ordered
 private typealias CoWOrdered<K: Swift::Hashable, V> = __DictionaryOrdered<
     Buffer<EntryColumn<K, V>>.Shared
 >
 
-private func rank(_ n: UInt) -> Index<Hash.Entry<Int, Int>> {
+private func rank(_ n: UInt) -> Index<__DictionaryEntry<Int, Int>> {
     Index(Ordinal(n))
 }
 
@@ -37,10 +37,10 @@ extension `Dictionary.Ordered Tests` {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
                     Buffer<EntryColumn<Int, Int>>.Shared(
-                        EntryColumn<Int, Int>(minimumCapacity: Index<Hash.Entry<Int, Int>>.Count(4))
+                        EntryColumn<Int, Int>(minimumCapacity: Index<__DictionaryEntry<Int, Int>>.Count(4))
                     )
                 },
-                element: { Hash.Entry(key: $0, value: $0) }
+                element: { __DictionaryEntry(key: $0, value: $0) }
             )
             #expect(violations.isEmpty, "\(violations)")
         }
@@ -53,20 +53,18 @@ extension `Dictionary.Ordered Tests` {
                 direct.insert(key: i &* 3, value: i)
                 i += 1
             }
-            _ = direct.removeValue(forKey: 9)
-            _ = direct.removeValue(forKey: 0)
+            _ = direct.remove(forKey: 9)
+            _ = direct.remove(forKey: 0)
             direct.insert(key: 6, value: 99)
-            direct.withMutableValue(at: rank(0)) { $0 &+= 1 }
-            let violations = direct.take().checkCoherence()
+            direct.modify(at: rank(0)) { $0 &+= 1 }
+            let violations = coherence(of: direct.take())
             #expect(violations.isEmpty, "\(violations)")
         }
     }
 }
 
-extension Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<Int, Int>>>.Linear> {
-    fileprivate borrowing func checkCoherence() -> [String] {
-        Hash.Coherence.violations(self)
-    }
+private func coherence(of table: borrowing Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<Int, Int>>>.Linear>) -> [String] {
+    Hash.Coherence.violations(table)
 }
 
 extension `Dictionary.Ordered Tests` {
@@ -74,7 +72,7 @@ extension `Dictionary.Ordered Tests` {
     struct `Ordered Core Tests` {
 
         @Test
-        func `insert, displaced hand-back, contains, removeValue, counts`() {
+        func `insert, displaced hand-back, contains, remove, counts`() {
             var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
             let isEmpty = d.isEmpty
             #expect(isEmpty)
@@ -88,31 +86,31 @@ extension `Dictionary.Ordered Tests` {
             let hasNot = d.contains(key: 40)
             #expect(has)
             #expect(!hasNot)
-            let removed = d.removeValue(forKey: 20)
+            let removed = d.remove(forKey: 20)
             #expect(removed == 200)
-            let absent = d.removeValue(forKey: 20)
+            let absent = d.remove(forKey: 20)
             #expect(absent == nil)
             let n = d.count
-            #expect(n == Index<Hash.Entry<Int, Int>>.Count(2))
+            #expect(n == Index<__DictionaryEntry<Int, Int>>.Count(2))
         }
 
         @Test
-        func `withValue reads; withMutableValue mutates in place behind the stable key`() {
+        func `peek reads; modify mutates in place behind the stable key`() {
             var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
             d.insert(key: 1, value: 10)
-            let read = d.withValue(forKey: 1) { $0 }
+            let read = d.peek(forKey: 1) { $0 }
             #expect(read == 10)
-            let missing = d.withValue(forKey: 2) { $0 }
+            let missing = d.peek(forKey: 2) { $0 }
             #expect(missing == nil)
-            let old = d.withMutableValue(forKey: 1) { value -> Int in
+            let old = d.modify(forKey: 1) { value -> Int in
                 let was = value
                 value += 5
                 return was
             }
             #expect(old == 10)
-            let now = d.withValue(forKey: 1) { $0 }
+            let now = d.peek(forKey: 1) { $0 }
             #expect(now == 15)
-            let absent: Void? = d.withMutableValue(forKey: 9) { $0 += 1 }
+            let absent: Void? = d.modify(forKey: 9) { $0 += 1 }
             #expect(absent == nil)
         }
 
@@ -124,12 +122,12 @@ extension `Dictionary.Ordered Tests` {
                 d.insert(key: i, value: i &* 10)
                 i += 1
             }
-            _ = d.removeValue(forKey: 5)
+            _ = d.remove(forKey: 5)
             d.insert(key: 3, value: 999)
             var keys: [Int] = []
             d.forEach { key, _ in keys.append(key) }
             #expect(keys == [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11])
-            let replaced = d.withValue(forKey: 3) { $0 }
+            let replaced = d.peek(forKey: 3) { $0 }
             #expect(replaced == 999)
         }
 
@@ -139,7 +137,7 @@ extension `Dictionary.Ordered Tests` {
             d.insert(key: 1, value: 10)
             d.insert(key: 2, value: 20)
             var c = d.clone()
-            _ = c.removeValue(forKey: 1)
+            _ = c.remove(forKey: 1)
             let mineHas = d.contains(key: 1)
             let theirsHas = c.contains(key: 1)
             #expect(mineHas)
@@ -148,7 +146,7 @@ extension `Dictionary.Ordered Tests` {
             let isEmpty = d.isEmpty
             #expect(isEmpty)
             d.insert(key: 7, value: 70)
-            let v7 = d.withValue(forKey: 7) { $0 }
+            let v7 = d.peek(forKey: 7) { $0 }
             #expect(v7 == 70)
         }
     }
@@ -168,7 +166,7 @@ extension `Dictionary.Ordered Tests` {
             #expect(d.index(forKey: 20) == rank(1))
             #expect(d.index(forKey: 30) == rank(2))
             #expect(d.index(forKey: 40) == nil)
-            let zero: Dictionary<Int, Int>.Ordered.Index = .zero
+            let zero: Index<Dictionary<Int, Int>.Ordered.Entry> = .zero
             #expect(d.index(forKey: 10) == zero)
         }
 
@@ -180,7 +178,7 @@ extension `Dictionary.Ordered Tests` {
             d.insert(key: 30, value: 3)
             d.insert(key: 20, value: 22)
             #expect(d.index(forKey: 20) == rank(1))
-            _ = d.removeValue(forKey: 10)
+            _ = d.remove(forKey: 10)
             #expect(d.index(forKey: 20) == rank(0))
             #expect(d.index(forKey: 30) == rank(1))
             d.insert(key: 10, value: 111)
@@ -191,7 +189,7 @@ extension `Dictionary.Ordered Tests` {
         }
 
         @Test
-        func `key(at:), value(at:), entry(at:) read the rank; withValue(at:) borrows`() {
+        func `key(at:), value(at:), entry(at:) read the rank; peek(at:) borrows`() {
             var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
@@ -202,16 +200,16 @@ extension `Dictionary.Ordered Tests` {
             let e = d.entry(at: rank(0))
             #expect(e.key == 7)
             #expect(e.value == 70)
-            let borrowed = d.withValue(at: rank(1)) { $0 }
+            let borrowed = d.peek(at: rank(1)) { $0 }
             #expect(borrowed == 80)
         }
 
         @Test
-        func `withMutableValue(at:) mutates the value; the key keeps its rank`() {
+        func `modify(at:) mutates the value; the key keeps its rank`() {
             var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
-            let was = d.withMutableValue(at: rank(0)) { value -> Int in
+            let was = d.modify(at: rank(0)) { value -> Int in
                 let old = value
                 value += 1
                 return old
@@ -230,7 +228,7 @@ extension `Dictionary.Ordered Tests` {
             d.insert(key: 10, value: 1)
             d.insert(key: 20, value: 2)
             d.insert(key: 30, value: 3)
-            _ = d.removeValue(forKey: 20)
+            _ = d.remove(forKey: 20)
             #expect(d.index(forKey: 30) == rank(1))
             let k1 = d.key(at: rank(1))
             #expect(k1 == 30)
@@ -239,7 +237,7 @@ extension `Dictionary.Ordered Tests` {
             let e = d.entry(at: rank(1))
             #expect(e.key == 30)
             #expect(e.value == 3)
-            let borrowed = d.withValue(at: rank(0)) { $0 }
+            let borrowed = d.peek(at: rank(0)) { $0 }
             #expect(borrowed == 1)
             var keys: [Int] = []
             d.forEach { key, _ in keys.append(key) }
@@ -260,8 +258,8 @@ extension `Dictionary.Ordered Tests` {
             a.insert(key: 2, value: 20)
             let mine = a.count
             let theirs = b.count
-            #expect(mine == Index<Hash.Entry<Int, Int>>.Count(2))
-            #expect(theirs == Index<Hash.Entry<Int, Int>>.Count(1))
+            #expect(mine == Index<__DictionaryEntry<Int, Int>>.Count(2))
+            #expect(theirs == Index<__DictionaryEntry<Int, Int>>.Count(1))
             let aHas2 = a.contains(key: 2)
             let bHas2 = b.contains(key: 2)
             #expect(aHas2)
@@ -274,17 +272,17 @@ extension `Dictionary.Ordered Tests` {
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
-            a.withMutableValue(at: rank(0)) { $0 = 11 }
+            a.modify(at: rank(0)) { $0 = 11 }
             let mine = a.value(at: rank(0))
             let theirs = b.value(at: rank(0))
             #expect(mine == 11)
             #expect(theirs == 10)
-            let keyed = a.withMutableValue(forKey: 2) { value -> Int in
+            let keyed = a.modify(forKey: 2) { value -> Int in
                 value = 22
                 return value
             }
             #expect(keyed == 22)
-            let bKept = b.withValue(forKey: 2) { $0 }
+            let bKept = b.peek(forKey: 2) { $0 }
             #expect(bKept == 20)
         }
 
@@ -294,7 +292,7 @@ extension `Dictionary.Ordered Tests` {
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
-            let removed = a.removeValue(forKey: 1)
+            let removed = a.remove(forKey: 1)
             #expect(removed == 10)
             let bStillHas = b.contains(key: 1)
             #expect(bStillHas)
@@ -339,7 +337,7 @@ extension `Dictionary.Ordered Tests` {
             let keptInB = b[1]
             #expect(goneFromA == nil)
             #expect(keptInB == 11)
-            #expect(a.count == Index<Hash.Entry<Int, Int>>.Count(1))
+            #expect(a.count == Index<__DictionaryEntry<Int, Int>>.Count(1))
         }
     }
 }
@@ -361,11 +359,11 @@ extension `Dictionary.Ordered Tests` {
                 } else {
                     Issue.record("expected the displaced value")
                 }
-                let peeked = d.withValue(at: Index(Ordinal(0))) { (item: borrowing OrderedItem) in
+                let peeked = d.peek(at: Index(Ordinal(0))) { (item: borrowing OrderedItem) in
                     item.id
                 }
                 #expect(peeked == 11)
-                if let removed: OrderedItem = d.removeValue(forKey: 2) {
+                if let removed: OrderedItem = d.remove(forKey: 2) {
                     let id = removed.id
                     #expect(id == 20)
                 } else {
@@ -386,7 +384,7 @@ extension `Dictionary.Ordered Tests` {
                 d.insert(key: 7, value: OrderedItem2(70))
                 d.insert(key: 8, value: OrderedItem2(80))
                 let n = d.count
-                #expect(n == Index<Hash.Entry<Int, OrderedItem2>>.Count(2))
+                #expect(n == Index<__DictionaryEntry<Int, OrderedItem2>>.Count(2))
             }
             let all = OrderedProbe2.destroyedSorted
             #expect(all == [70, 80])
@@ -404,6 +402,7 @@ private enum OrderedProbe {
 }
 
 extension OrderedProbe {
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -420,6 +419,7 @@ private enum OrderedProbe2 {
 }
 
 extension OrderedProbe2 {
+    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
     nonisolated(unsafe) static var _destroyed: [Int] = []
     static func reset() { unsafe _destroyed = [] }
     static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -465,7 +465,7 @@ extension `Dictionary.Ordered Tests` {
             for (key, value) in [("x", 1), ("y", 2), ("z", 3)] {
                 map.insert(key: key, value: value)
             }
-            _ = map.removeValue(forKey: "y")
+            _ = map.remove(forKey: "y")
             #expect(map.map(\.key) == ["x", "z"])
         }
 
@@ -508,7 +508,7 @@ extension `Dictionary.Ordered Tests` {
             for (key, value) in [("a", 1), ("b", 2), ("c", 3)] {
                 map.insert(key: key, value: value)
             }
-            #expect(map.insert(key: "x", value: 9, atRank: 1) == nil)
+            #expect(map.insert(key: "x", value: 9, at: 1) == nil)
             #expect(map.map(\.key) == ["a", "x", "b", "c"])
             #expect(map["x"] == 9)
         }
@@ -517,9 +517,9 @@ extension `Dictionary.Ordered Tests` {
         func `inserting at a rank past the end appends, and an existing key keeps its rank`() {
             var map = CoWOrdered<String, Int>()
             map.insert(key: "a", value: 1)
-            map.insert(key: "b", value: 2, atRank: 5)
+            map.insert(key: "b", value: 2, at: 5)
             #expect(map.map(\.key) == ["a", "b"])
-            #expect(map.insert(key: "a", value: 10, atRank: 1) == 1)
+            #expect(map.insert(key: "a", value: 10, at: 1) == 1)
             #expect(map.map(\.key) == ["a", "b"])
             #expect(map["a"] == 10)
         }

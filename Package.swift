@@ -12,26 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(
-            name: "Dictionary",
-            targets: ["Dictionary"]
-        ),
-        .library(
-            name: "Dictionary Standard Library Integration",
-            targets: ["Dictionary Standard Library Integration"]
-        ),
-        .library(
-            name: "Dictionary Apple Foundation Integration",
-            targets: ["Dictionary Apple Foundation Integration"]
-        ),
-        .library(
-            name: "Dictionary Ordered Core",
-            targets: ["Dictionary Ordered Core"]
-        ),
-        .library(
-            name: "Dictionary Ordered",
-            targets: ["Dictionary Ordered"]
-        ),
+        .library(name: "Dictionary", targets: ["Dictionary"]),
+        .library(name: "Dictionary Ordered", targets: ["Dictionary Ordered"]),
     ],
     dependencies: [
         .package(
@@ -53,10 +35,7 @@ let package = Package(
             traits: ["Generational", "Memory"]
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/ordinal",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
@@ -66,98 +45,60 @@ let package = Package(
         .target(
             name: "Dictionary",
             dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Store", package: "store"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Index", package: "index"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
             ]
         ),
         .target(
-            name: "Dictionary Standard Library Integration",
-            dependencies: [.target(name: "Dictionary")]
-        ),
-        .target(
-            name: "Dictionary Apple Foundation Integration",
+            name: "Dictionary Ordered",
             dependencies: [
                 .target(name: "Dictionary"),
-                .target(name: "Dictionary Standard Library Integration"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Store", package: "store"),
             ]
         ),
         .testTarget(
             name: "Dictionary Tests",
             dependencies: [
                 .target(name: "Dictionary"),
-                .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Hash Table Test Support", package: "hash-table"),
-            ]
-        ),
-        .target(
-            name: "Dictionary Ordered Core",
-            dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .target(name: "Dictionary"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Memory Allocator Pool", package: "memory"),
-                .product(name: "Memory Pool", package: "memory"),
-                .product(name: "Store", package: "store"),
-            ],
-            path: "Sources/Dictionary Ordered Core"
-        ),
-        .target(
-            name: "Dictionary Ordered",
-            dependencies: [
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .target(name: "Dictionary Ordered Core"),
-                .target(name: "Dictionary"),
-                .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Index", package: "index"),
-                .product(name: "Store", package: "store"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Buffer Ring", package: "buffer"),
-                .product(name: "Memory Allocator Pool", package: "memory"),
-                .product(name: "Memory Pool", package: "memory"),
-            ],
-            path: "Sources/Dictionary Ordered"
+                .product(name: "Storage", package: "storage"),
+            ]
         ),
         .testTarget(
             name: "Dictionary Ordered Tests",
             dependencies: [
                 .target(name: "Dictionary Ordered"),
-                .product(name: "Hash Table Test Support", package: "hash-table"),
-                .product(name: "Buffer Test Support", package: "buffer"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-            ],
-            path: "Tests/Dictionary Ordered Tests"
+                .product(name: "Buffer Test Support", package: "buffer"),
+                .product(name: "Hash Table Test Support", package: "hash-table"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Tagged", package: "tagged"),
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]
