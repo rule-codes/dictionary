@@ -1,5 +1,6 @@
 import Buffer
 import Buffer_Linear
+import Buffer_Shared
 public import Buffer_Test_Support
 import Dictionary
 import Hash_Table_Test_Support
@@ -7,7 +8,6 @@ import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Buffer_Shared
 import Storage
 import Tagged
 import Testing

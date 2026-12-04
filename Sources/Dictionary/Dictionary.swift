@@ -1,5 +1,6 @@
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +8,6 @@ internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -53,9 +53,11 @@ extension __Dictionary where S: ~Copyable {
         minimumCapacity: Tagged<Hash.Entry<K, V>, Cardinal> = .zero
     )
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         self.init(
             store: .init(
@@ -72,9 +74,11 @@ extension __Dictionary where S: ~Copyable {
         minimumCapacity: Tagged<Hash.Entry<K, V>, Cardinal> = .zero
     )
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         self.init(
             store: .init(

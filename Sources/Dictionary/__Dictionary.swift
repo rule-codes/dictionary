@@ -1,5 +1,6 @@
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Cardinal
 public import Hash_Indexed_Primitive
 public import Hash_Table_Primitive
@@ -7,7 +8,6 @@ internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -46,9 +46,11 @@ extension __Dictionary where S: ~Copyable {
         value: consuming V
     ) -> V?
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withUnique(consuming: Hash.Entry(key: key, value: value)) { column, entry in
             if let slot = column.position(
@@ -91,9 +93,11 @@ extension __Dictionary where S: ~Copyable {
     @inlinable
     public func contains<K: Swift::Hashable & ~Copyable, V: ~Copyable>(key: borrowing K) -> Bool
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withColumn { column in
             column.position(
@@ -136,9 +140,11 @@ extension __Dictionary where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R?
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withColumn { column -> R? in
             guard
@@ -189,9 +195,11 @@ extension __Dictionary where S: ~Copyable {
         _ body: (inout V) -> R
     ) -> R?
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withUnique { column -> R? in
             guard
@@ -240,9 +248,11 @@ extension __Dictionary where S: ~Copyable {
         forKey key: borrowing K
     ) -> V?
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withUnique { column -> V? in
             guard
@@ -275,9 +285,11 @@ extension __Dictionary where S: ~Copyable {
     @inlinable
     public mutating func removeAll<K: Swift::Hashable, V>(keepingCapacity: Bool = true)
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
@@ -293,9 +305,11 @@ extension __Dictionary where S: ~Copyable {
         keepingCapacity: Bool = true
     )
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         let capacity: Tagged<Hash.Entry<K, V>, Cardinal> =
             keepingCapacity ? store.capacity : .zero
@@ -326,9 +340,11 @@ extension __Dictionary where S: ~Copyable {
         _ body: (borrowing K, borrowing V) -> Void
     )
     where
-        S == Buffer<Hash.Indexed<
+        S == Buffer<
+            Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
-            >>.Shared
+            >
+        >.Shared
     {
         store.withColumn { column in
             column.forEach { entry in body(entry.key, entry.value) }

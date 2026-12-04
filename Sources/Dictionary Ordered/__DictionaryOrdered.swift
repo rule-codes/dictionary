@@ -1,5 +1,6 @@
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Cardinal
 public import Dictionary
 public import Dictionary_Ordered_Core
@@ -10,7 +11,6 @@ public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
 import Ordinal
-public import Buffer_Shared
 public import Storage
 public import Tagged
 
