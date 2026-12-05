@@ -1,8 +1,7 @@
+public import Buffer
+
 extension __DictionaryOrdered where S: ~Copyable {
 
-    /// Whether removing every entry keeps the dictionary's capacity or releases it.
-    public enum Retention: Sendable, Hashable {
-        case kept
-        case released
-    }
+    @available(*, deprecated, renamed: "Buffer.Retention")
+    public typealias Retention = __BufferRetention
 }

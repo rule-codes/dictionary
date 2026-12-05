@@ -393,10 +393,10 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        capacity: Retention = .kept
+        capacity: Buffer.Retention = .kept
     )
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        store.removeAll(capacity: capacity == .kept ? .kept : .released)
+        store.removeAll(capacity: capacity)
     }
 
     @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
@@ -409,7 +409,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     }
 
     @inlinable
-    public mutating func removeAll<K: Swift::Hashable, V>(capacity: Retention = .kept)
+    public mutating func removeAll<K: Swift::Hashable, V>(capacity: Buffer.Retention = .kept)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
             capacity == .kept ? store.capacity : .zero
@@ -427,7 +427,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        capacity: Retention = .kept
+        capacity: Buffer.Retention = .kept
     )
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
