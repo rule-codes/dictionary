@@ -8,6 +8,6 @@ public import Storage
 public typealias Dictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     __Dictionary<
         Hash.Indexed<
-            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
+            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
         >
     >

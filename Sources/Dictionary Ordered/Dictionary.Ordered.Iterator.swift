@@ -1,8 +1,6 @@
 public import Buffer
 public import Cardinal
-public import Dictionary_Ordered_Core
 public import Index
-import Ordinal
 public import Store
 public import Tagged
 
@@ -21,12 +19,15 @@ extension __DictionaryOrdered where S: Copyable & Store.`Protocol` & Buffer.`Pro
             self.base = base
             self.position = .zero
         }
+    }
+}
 
-        @inlinable
-        public mutating func next() -> S.Element? {
-            guard position < base.store.count.map(Ordinal.init) else { return nil }
-            defer { position += .one }
-            return base.store[position]
-        }
+extension __DictionaryOrdered.Iterator {
+
+    @inlinable
+    public mutating func next() -> S.Element? {
+        guard position < base.store.count.map(Ordinal.init) else { return nil }
+        defer { position += .one }
+        return base.store[position]
     }
 }

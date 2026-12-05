@@ -1,5 +1,6 @@
 import Buffer
 import Buffer_Linear
+import Buffer_Sharing
 import Buffer_Test_Support
 import Dictionary
 import Dictionary_Ordered
@@ -7,13 +8,12 @@ import Hash_Table_Test_Support
 import Index
 import Memory
 import Ordinal
-import Buffer_Sharing
 import Storage
 import Tagged
 import Testing
 
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>
+    Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>
 
 private typealias MoveOrdered<K: Swift::Hashable & ~Copyable, V: ~Copyable> = Dictionary<K, V>.Ordered
 private typealias CoWOrdered<K: Swift::Hashable, V> = __DictionaryOrdered<
@@ -94,7 +94,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.dictionary = MoveOrdered<Key, Model.Element.Tracked>(
-            minimumCapacity: Index<Hash.Entry<Key, Model.Element.Tracked>>.Count(
+            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(
                 UInt(rng.below(17))
             )
         )
@@ -117,7 +117,7 @@ extension DirectStream {
         return id
     }
 
-    func position(_ rank: Int) -> Index<Hash.Entry<Key, Model.Element.Tracked>> {
+    func position(_ rank: Int) -> Index<__DictionaryEntry<Key, Model.Element.Tracked>> {
         Index(Ordinal(UInt(rank)))
     }
 
@@ -158,7 +158,7 @@ extension DirectStream {
         let index = rng.below(model.entries.count)
         let entry = model.entries[index]
         verdict.record("remove k=\(entry.key) @\(index)")
-        if let removed = dictionary.removeValue(forKey: Key(id: entry.key, group: entry.group)) {
+        if let removed = dictionary.remove(forKey: Key(id: entry.key, group: entry.group)) {
             if removed.id != entry.value {
                 verdict.diverged([
                     "removeValue returned value id \(removed.id), model \(entry.value)"
@@ -173,7 +173,7 @@ extension DirectStream {
     mutating func removeAbsent() {
         let key = freshKey()
         verdict.record("absent k=\(key.id)")
-        if let removed = dictionary.removeValue(forKey: key) {
+        if let removed = dictionary.remove(forKey: key) {
             verdict.diverged([
                 "removeValue of never-inserted key \(key.id) returned value id \(removed.id)"
             ])
@@ -206,7 +206,7 @@ extension DirectStream {
         let index = rng.below(model.entries.count)
         let entry = model.entries[index]
         verdict.record("read@\(index)")
-        let value = dictionary.withValue(at: position(index)) {
+        let value = dictionary.peek(at: position(index)) {
             (value: borrowing Model.Element.Tracked) in
             value.id
         }
@@ -221,7 +221,7 @@ extension DirectStream {
         let valueID = mintValueID()
         verdict.record("mutate@\(index) v=\(entry.value)→\(valueID)")
         let census = self.census
-        let previous = dictionary.withMutableValue(at: position(index)) {
+        let previous = dictionary.modify(at: position(index)) {
             (slot: inout Model.Element.Tracked) -> Int in
             let old = slot.id
             slot = Model.Element.Tracked(id: valueID, group: 0, census: census)
@@ -251,7 +251,7 @@ extension DirectStream {
     mutating func wipe() {
         let keep = rng.chance(50)
         verdict.record("wipe keep=\(keep)")
-        dictionary.removeAll(keepingCapacity: keep)
+        dictionary.removeAll(capacity: keep ? .kept : .released)
         model.entries.removeAll()
         model.keys.removeAll()
     }
@@ -259,7 +259,7 @@ extension DirectStream {
     func audit() -> [String] {
         var findings: [String] = []
         if dictionary.count
-            != Index<Hash.Entry<Key, Model.Element.Tracked>>.Count(UInt(model.entries.count))
+            != Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(UInt(model.entries.count))
         {
             findings.append("count: dictionary \(dictionary.count), model \(model.entries.count)")
         }
@@ -274,7 +274,7 @@ extension DirectStream {
             if key.id != entry.key {
                 findings.append("key(at: \(offset)): \(key.id), model \(entry.key)")
             }
-            let value = dictionary.withValue(at: position(offset)) {
+            let value = dictionary.peek(at: position(offset)) {
                 (value: borrowing Model.Element.Tracked) in
                 value.id
             }
@@ -353,7 +353,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWOrdered<Key, Value>(
-                minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(UInt(rng.below(9)))
+                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(UInt(rng.below(9)))
             )
         ]
         self.models = [Reference()]
@@ -376,7 +376,7 @@ extension FleetStream {
         return value
     }
 
-    func position(_ rank: Int) -> Index<Hash.Entry<Key, Value>> {
+    func position(_ rank: Int) -> Index<__DictionaryEntry<Key, Value>> {
         Index(Ordinal(UInt(rank)))
     }
 
@@ -431,7 +431,7 @@ extension FleetStream {
         let index = rng.below(models[target].entries.count)
         let entry = models[target].entries[index]
         verdict.record("remove[\(target)] k=\(entry.key)")
-        if let removed = siblings[target].removeValue(
+        if let removed = siblings[target].remove(
             forKey: Key(id: entry.key, group: entry.group)
         ) {
             if removed.id != entry.value {
@@ -468,7 +468,7 @@ extension FleetStream {
         let entry = models[target].entries[index]
         let value = freshValue()
         verdict.record("mutate[\(target)]@\(index) v=\(entry.value)→\(value.id)")
-        let previous = siblings[target].withMutableValue(at: position(index)) {
+        let previous = siblings[target].modify(at: position(index)) {
             (slot: inout Value) -> Int in
             let old = slot.id
             slot = value
@@ -500,7 +500,7 @@ extension FleetStream {
     mutating func wipe(_ target: Int) {
         let keep = rng.chance(50)
         verdict.record("wipe[\(target)] keep=\(keep)")
-        siblings[target].removeAll(keepingCapacity: keep)
+        siblings[target].removeAll(capacity: keep ? .kept : .released)
         models[target].entries.removeAll()
         models[target].keys.removeAll()
     }
@@ -509,7 +509,7 @@ extension FleetStream {
         var findings: [String] = []
         for (index, model) in models.enumerated() {
             if siblings[index].count
-                != Index<Hash.Entry<Key, Value>>.Count(UInt(model.entries.count))
+                != Index<__DictionaryEntry<Key, Value>>.Count(UInt(model.entries.count))
             {
                 findings.append(
                     "sibling \(index) count \(siblings[index].count), model \(model.entries.count)"
@@ -616,7 +616,7 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.Unit {
     func `the order contract: update keeps rank, removal shifts, reinsertion appends`() {
         let census = Model.Census()
         var dictionary = CoWOrdered<Key, Value>(
-            minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(8)
+            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
         )
         (0..<5).forEach { id in
             dictionary.insert(
@@ -627,15 +627,15 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.Unit {
 
         dictionary.insert(key: Key(id: 2, group: 1), value: Value(id: 999, census: census))
         let rankTwo = dictionary.index(forKey: Key(id: 2, group: 1))
-        #expect(rankTwo == Index(Ordinal(UInt(2))))
+        #expect(rankTwo == 2)
 
-        _ = dictionary.removeValue(forKey: Key(id: 1, group: 0))
+        _ = dictionary.remove(forKey: Key(id: 1, group: 0))
         let rankTwoShifted = dictionary.index(forKey: Key(id: 2, group: 1))
-        #expect(rankTwoShifted == Index(Ordinal(UInt(1))))
+        #expect(rankTwoShifted == 1)
 
         dictionary.insert(key: Key(id: 1, group: 0), value: Value(id: 555, census: census))
         let rankOneAppended = dictionary.index(forKey: Key(id: 1, group: 0))
-        #expect(rankOneAppended == Index(Ordinal(UInt(4))))
+        #expect(rankOneAppended == 4)
     }
 }
 
@@ -645,7 +645,7 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.`Edge Case
     func `forking after removeAll keeps both siblings independently mutable`() {
         let census = Model.Census()
         var first = CoWOrdered<Key, Value>(
-            minimumCapacity: Index<Hash.Entry<Key, Value>>.Count(4)
+            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         first.removeAll()
