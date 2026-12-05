@@ -1,13 +1,11 @@
 public import Buffer
 public import Buffer_Linear
 public import Cardinal
-public import Hash_Indexed_Primitive
-public import Hash_Table_Primitive
+public import Hash_Table_Indexed
+public import Hash_Table
 internal import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Storage
 public import Tagged
 
@@ -50,7 +48,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withUnique(consuming: Hash.Entry(key: key, value: value)) { column, entry in
+        store.modify(consuming: Hash.Entry(key: key, value: value)) { column, entry in
             if let slot = column.position(
                 matching: Hash.Value(_unchecked: entry.hashValue),
                 context: entry,
@@ -95,7 +93,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withColumn { column in
+        store.read { column in
             column.position(
                 matching: Hash.Value(_unchecked: key.hashValue),
                 context: key,
@@ -140,7 +138,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withColumn { column -> R? in
+        store.read { column -> R? in
             guard
                 let slot = column.position(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -193,7 +191,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withUnique { column -> R? in
+        store.modify { column -> R? in
             guard
                 let slot = column.position(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -244,7 +242,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withUnique { column -> V? in
+        store.modify { column -> V? in
             guard
                 let entry = column.remove(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -269,7 +267,7 @@ extension __Dictionary where S: ~Copyable {
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
         >
     {
-        store.removeAll(keepingCapacity: keepingCapacity)
+        store.removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
@@ -330,7 +328,7 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear
             >>.Shared
     {
-        store.withColumn { column in
+        store.read { column in
             column.forEach { entry in body(entry.key, entry.value) }
         }
     }

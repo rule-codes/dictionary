@@ -1,5 +1,5 @@
-internal import Hash_Indexed_Primitive
-public import Hash_Table_Primitive
+internal import Hash_Table_Indexed
+public import Hash_Table
 
 extension Hash {
 

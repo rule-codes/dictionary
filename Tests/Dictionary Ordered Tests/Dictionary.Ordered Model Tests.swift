@@ -6,9 +6,8 @@ import Dictionary_Ordered
 import Hash_Table_Test_Support
 import Index
 import Memory
-import Memory_Allocator
 import Ordinal
-import Buffer_Shared
+import Buffer_Sharing
 import Storage
 import Tagged
 import Testing

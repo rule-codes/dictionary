@@ -1,13 +1,11 @@
 public import Buffer
 public import Buffer_Linear
 public import Cardinal
-public import Hash_Indexed_Primitive
-public import Hash_Table_Primitive
+public import Hash_Table_Indexed
+public import Hash_Table
 internal import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Storage
 public import Tagged
 

@@ -3,14 +3,12 @@ public import Buffer_Linear
 public import Cardinal
 public import Dictionary
 public import Dictionary_Ordered_Core
-public import Hash_Indexed_Primitive
-public import Hash_Table_Primitive
+public import Hash_Table_Indexed
+public import Hash_Table
 import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Protocol
 import Ordinal
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Storage
 public import Tagged
 
@@ -45,7 +43,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         value: consuming V
     ) -> V?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withUnique(consuming: Hash.Entry(key: key, value: value)) { column, entry in
+        store.modify(consuming: Hash.Entry(key: key, value: value)) { column, entry in
             if let slot = column.position(
                 matching: Hash.Value(_unchecked: entry.hashValue),
                 context: entry,
@@ -82,7 +80,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     @inlinable
     public func contains<K: Swift::Hashable & ~Copyable, V: ~Copyable>(key: borrowing K) -> Bool
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             column.position(
                 matching: Hash.Value(_unchecked: key.hashValue),
                 context: key,
@@ -119,7 +117,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column -> R? in
+        store.read { column -> R? in
             guard
                 let slot = column.position(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -164,7 +162,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (inout V) -> R
     ) -> R?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withUnique { column -> R? in
+        store.modify { column -> R? in
             guard
                 let slot = column.position(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -207,7 +205,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         forKey key: borrowing K
     ) -> V?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withUnique { column -> V? in
+        store.modify { column -> V? in
             guard
                 let entry = column.remove(
                     matching: Hash.Value(_unchecked: key.hashValue),
@@ -228,7 +226,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         keepingCapacity: Bool = true
     )
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear> {
-        store.removeAll(keepingCapacity: keepingCapacity)
+        store.removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
@@ -269,7 +267,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing K, borrowing V) -> Void
     )
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             column.forEach { entry in body(entry.key, entry.value) }
         }
     }
@@ -327,7 +325,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         forKey key: borrowing K
     ) -> Index::Index<Hash.Entry<K, V>>?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             column.position(
                 matching: Hash.Value(_unchecked: key.hashValue),
                 context: key,
@@ -358,7 +356,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> K
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             precondition(
                 position < column.count.map(Ordinal.init),
                 "ordered index domain: position out of bounds"
@@ -384,7 +382,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> V
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             precondition(
                 position < column.count.map(Ordinal.init),
                 "ordered index domain: position out of bounds"
@@ -410,7 +408,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<Hash.Entry<K, V>>
     ) -> (key: K, value: V)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             precondition(
                 position < column.count.map(Ordinal.init),
                 "ordered index domain: position out of bounds"
@@ -438,7 +436,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withColumn { column in
+        store.read { column in
             precondition(
                 position < column.count.map(Ordinal.init),
                 "ordered index domain: position out of bounds"
@@ -469,7 +467,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (inout V) -> R
     ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<K, V>>>.Linear>>.Shared {
-        store.withUnique { column in
+        store.modify { column in
             precondition(
                 position < column.count.map(Ordinal.init),
                 "ordered index domain: position out of bounds"
