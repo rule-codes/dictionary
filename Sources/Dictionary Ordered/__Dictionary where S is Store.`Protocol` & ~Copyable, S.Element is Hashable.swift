@@ -1,8 +1,8 @@
 public import Buffer
 public import Buffer_Linear
 public import Dictionary
-public import Hash_Table_Indexed
 public import Hash_Table
+public import Hash_Table_Indexed
 public import Memory
 public import Storage
 public import Store

@@ -3,8 +3,8 @@ public import Buffer_Linear
 public import Buffer_Sharing
 public import Cardinal
 public import Dictionary
-public import Hash_Table_Indexed
 public import Hash_Table
+public import Hash_Table_Indexed
 import Index
 public import Memory
 public import Storage
@@ -223,16 +223,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         return body(store[slot].value)
     }
 
-    @available(*, deprecated, renamed: "peek(forKey:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (borrowing V) -> R
-    ) -> R?
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        peek(forKey: key, body)
-    }
-
     @inlinable
     public func peek<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         forKey key: borrowing K,
@@ -253,16 +243,6 @@ extension __DictionaryOrdered where S: ~Copyable {
             }
             return body(column[slot].value)
         }
-    }
-
-    @available(*, deprecated, renamed: "peek(forKey:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (borrowing V) -> R
-    ) -> R?
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        peek(forKey: key, body)
     }
 }
 
@@ -288,16 +268,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         return body(&store[slot].value)
     }
 
-    @available(*, deprecated, renamed: "modify(forKey:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (inout V) -> R
-    ) -> R?
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        modify(forKey: key, body)
-    }
-
     @inlinable
     public mutating func modify<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         forKey key: borrowing K,
@@ -318,16 +288,6 @@ extension __DictionaryOrdered where S: ~Copyable {
             }
             return body(&column[slot].value)
         }
-    }
-
-    @available(*, deprecated, renamed: "modify(forKey:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (inout V) -> R
-    ) -> R?
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        modify(forKey: key, body)
     }
 }
 
@@ -352,15 +312,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         return entry.take()
     }
 
-    @available(*, deprecated, renamed: "remove(forKey:)")
-    @inlinable
-    public mutating func removeValue<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        forKey key: borrowing K
-    ) -> V?
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        remove(forKey: key)
-    }
-
     @inlinable
     public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         forKey key: borrowing K
@@ -382,30 +333,12 @@ extension __DictionaryOrdered where S: ~Copyable {
         }
     }
 
-    @available(*, deprecated, renamed: "remove(forKey:)")
-    @inlinable
-    public mutating func removeValue<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        forKey key: borrowing K
-    ) -> V?
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        remove(forKey: key)
-    }
-
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         capacity: Buffer.Retention = .kept
     )
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
         store.removeAll(capacity: capacity)
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        keepingCapacity: Bool
-    )
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
@@ -418,13 +351,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         )
     }
 
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable, V>(keepingCapacity: Bool)
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         capacity: Buffer.Retention = .kept
@@ -435,15 +361,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         self.store = .init(
             Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>(minimumCapacity: minimum)
         )
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        keepingCapacity: Bool
-    )
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 }
 
@@ -625,16 +542,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         return body(store[position].value)
     }
 
-    @available(*, deprecated, renamed: "peek(at:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        at position: Index::Index<__DictionaryEntry<K, V>>,
-        _ body: (borrowing V) -> R
-    ) -> R
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        peek(at: position, body)
-    }
-
     @inlinable
     public func peek<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         at position: Index::Index<__DictionaryEntry<K, V>>,
@@ -648,16 +555,6 @@ extension __DictionaryOrdered where S: ~Copyable {
             )
             return body(column[position].value)
         }
-    }
-
-    @available(*, deprecated, renamed: "peek(at:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        at position: Index::Index<__DictionaryEntry<K, V>>,
-        _ body: (borrowing V) -> R
-    ) -> R
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        peek(at: position, body)
     }
 }
 
@@ -676,16 +573,6 @@ extension __DictionaryOrdered where S: ~Copyable {
         return body(&store[position].value)
     }
 
-    @available(*, deprecated, renamed: "modify(at:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        at position: Index::Index<__DictionaryEntry<K, V>>,
-        _ body: (inout V) -> R
-    ) -> R
-    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        modify(at: position, body)
-    }
-
     @inlinable
     public mutating func modify<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         at position: Index::Index<__DictionaryEntry<K, V>>,
@@ -699,16 +586,6 @@ extension __DictionaryOrdered where S: ~Copyable {
             )
             return body(&column[position].value)
         }
-    }
-
-    @available(*, deprecated, renamed: "modify(at:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        at position: Index::Index<__DictionaryEntry<K, V>>,
-        _ body: (inout V) -> R
-    ) -> R
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        modify(at: position, body)
     }
 }
 
@@ -758,18 +635,5 @@ extension __DictionaryOrdered where S: ~Copyable {
         }
         self = rearranged
         return nil
-    }
-
-    @available(*, deprecated, message: "rewrite: insert(key: $0, value: $1, at: Index(Ordinal(UInt($2))))")
-    @inlinable
-    @discardableResult
-    public mutating func insert<K: Swift::Hashable, V>(
-        key: K,
-        value: V,
-        atRank rank: Int
-    ) -> V?
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        let end: Index::Index<__DictionaryEntry<K, V>> = count.map(Ordinal.init)
-        return insert(key: key, value: value, at: rank < 0 ? end : Index::Index(Ordinal(UInt(rank))))
     }
 }

@@ -3,8 +3,8 @@ import Buffer_Linear
 import Buffer_Sharing
 import Buffer_Test_Support
 import Dictionary
-import Hash_Table_Indexed
 import Hash_Table
+import Hash_Table_Indexed
 import Hash_Table_Test_Support
 import Index
 import Memory
@@ -19,8 +19,7 @@ private typealias HeapStorage<E: ~Copyable> =
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Hash.Indexed<Buffer<HeapStorage<__DictionaryEntry<K, V>>>.Linear>
 
-private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Dictionary::Dictionary<K, V>
+private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> = __Dictionary<EntryColumn<K, V>>
 private typealias CoWDictionary<K: Swift::Hashable, V> = __Dictionary<
     Buffer<EntryColumn<K, V>>.Shared
 >

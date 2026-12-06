@@ -17,22 +17,22 @@ private typealias HeapStorage<E: ~Copyable> =
 private typealias EntryColumn<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
     Hash.Indexed<Buffer<HeapStorage<__DictionaryEntry<K, V>>>.Linear>
 
-private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> =
-    Dictionary::Dictionary<K, V>
+private typealias MoveDictionary<K: Swift::Hashable & ~Copyable, V: ~Copyable> = __Dictionary<EntryColumn<K, V>>
 private typealias CoWDictionary<K: Swift::Hashable, V> = __Dictionary<
     Buffer<EntryColumn<K, V>>.Shared
 >
 
-extension Model.Element.Tracked: @retroactive Swift::Hashable {
-    public borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(group)
+private struct TrackedKey: ~Copyable, Swift::Hashable {
+    let tracked: Model.Element.Tracked
+}
+
+extension TrackedKey {
+    borrowing func hash(into hasher: inout Hasher) {
+        hasher.combine(tracked.group)
     }
 
-    public static func == (
-        lhs: borrowing Model.Element.Tracked,
-        rhs: borrowing Model.Element.Tracked
-    ) -> Bool {
-        lhs.id == rhs.id
+    static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.tracked.id == rhs.tracked.id
     }
 }
 
@@ -623,22 +623,22 @@ extension `Dictionary Model Tests`.`Dictionary Model`.Unit {
     func `upsert keeps the position and the ORIGINAL key instance; the probe key dies`() {
         let census = Model.Census()
         do {
-            var dictionary = MoveDictionary<Model.Element.Tracked, Int>(
-                minimumCapacity: Index<__DictionaryEntry<Model.Element.Tracked, Int>>.Count(4)
+            var dictionary = MoveDictionary<TrackedKey, Int>(
+                minimumCapacity: Index<__DictionaryEntry<TrackedKey, Int>>.Count(4)
             )
             dictionary.insert(
-                key: Model.Element.Tracked(id: 7, group: 1, census: census),
+                key: TrackedKey(tracked: Model.Element.Tracked(id: 7, group: 1, census: census)),
                 value: 100
             )
             let displaced = dictionary.insert(
-                key: Model.Element.Tracked(id: 7, group: 1, census: census),
+                key: TrackedKey(tracked: Model.Element.Tracked(id: 7, group: 1, census: census)),
                 value: 200
             )
             #expect(displaced == 100)
             let diedMid = census.died.sorted()
             #expect(diedMid == [1])
             let read = dictionary.peek(
-                forKey: Model.Element.Tracked(id: 7, group: 1, census: census)
+                forKey: TrackedKey(tracked: Model.Element.Tracked(id: 7, group: 1, census: census))
             ) { (value: borrowing Int) in
                 copy value
             }
@@ -656,7 +656,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
         var dictionary = CoWDictionary<Key, Value>(
             minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
         )
-        (0..<5).forEach { id in
+        for id in 0..<5 {
             dictionary.insert(
                 key: Key(id: id, group: id / 2),
                 value: Value(id: 100 + id, census: census)

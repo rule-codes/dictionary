@@ -618,7 +618,7 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.Unit {
         var dictionary = CoWOrdered<Key, Value>(
             minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
         )
-        (0..<5).forEach { id in
+        for id in 0..<5 {
             dictionary.insert(
                 key: Key(id: id, group: id / 2),
                 value: Value(id: 100 + id, census: census)

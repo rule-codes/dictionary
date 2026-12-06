@@ -2,8 +2,8 @@ public import Buffer
 public import Buffer_Linear
 public import Buffer_Sharing
 public import Cardinal
-public import Hash_Table_Indexed
 public import Hash_Table
+public import Hash_Table_Indexed
 import Index
 public import Memory
 public import Storage
@@ -219,20 +219,6 @@ extension __Dictionary where S: ~Copyable {
         return body(store[slot].value)
     }
 
-    @available(*, deprecated, renamed: "peek(forKey:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (borrowing V) -> R
-    ) -> R?
-    where
-        S == Hash.Indexed<
-            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-        >
-    {
-        peek(forKey: key, body)
-    }
-
     @inlinable
     public func peek<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         forKey key: borrowing K,
@@ -259,22 +245,6 @@ extension __Dictionary where S: ~Copyable {
             }
             return body(column[slot].value)
         }
-    }
-
-    @available(*, deprecated, renamed: "peek(forKey:_:)")
-    @inlinable
-    public func withValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (borrowing V) -> R
-    ) -> R?
-    where
-        S == Buffer<
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >
-        >.Shared
-    {
-        peek(forKey: key, body)
     }
 }
 
@@ -304,20 +274,6 @@ extension __Dictionary where S: ~Copyable {
         return body(&store[slot].value)
     }
 
-    @available(*, deprecated, renamed: "modify(forKey:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (inout V) -> R
-    ) -> R?
-    where
-        S == Hash.Indexed<
-            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-        >
-    {
-        modify(forKey: key, body)
-    }
-
     @inlinable
     public mutating func modify<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         forKey key: borrowing K,
@@ -345,22 +301,6 @@ extension __Dictionary where S: ~Copyable {
             return body(&column[slot].value)
         }
     }
-
-    @available(*, deprecated, renamed: "modify(forKey:_:)")
-    @inlinable
-    public mutating func withMutableValue<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
-        forKey key: borrowing K,
-        _ body: (inout V) -> R
-    ) -> R?
-    where
-        S == Buffer<
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >
-        >.Shared
-    {
-        modify(forKey: key, body)
-    }
 }
 
 extension __Dictionary where S: ~Copyable {
@@ -386,19 +326,6 @@ extension __Dictionary where S: ~Copyable {
             return nil
         }
         return entry.take()
-    }
-
-    @available(*, deprecated, renamed: "remove(forKey:)")
-    @inlinable
-    public mutating func removeValue<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        forKey key: borrowing K
-    ) -> V?
-    where
-        S == Hash.Indexed<
-            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-        >
-    {
-        remove(forKey: key)
     }
 
     @inlinable
@@ -428,21 +355,6 @@ extension __Dictionary where S: ~Copyable {
         }
     }
 
-    @available(*, deprecated, renamed: "remove(forKey:)")
-    @inlinable
-    public mutating func removeValue<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        forKey key: borrowing K
-    ) -> V?
-    where
-        S == Buffer<
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >
-        >.Shared
-    {
-        remove(forKey: key)
-    }
-
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         capacity: Buffer.Retention = .kept
@@ -453,19 +365,6 @@ extension __Dictionary where S: ~Copyable {
         >
     {
         store.removeAll(capacity: capacity)
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        keepingCapacity: Bool
-    )
-    where
-        S == Hash.Indexed<
-            Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-        >
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
@@ -486,19 +385,6 @@ extension __Dictionary where S: ~Copyable {
         )
     }
 
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable, V>(keepingCapacity: Bool)
-    where
-        S == Buffer<
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >
-        >.Shared
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
-    }
-
     @inlinable
     public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
         capacity: Buffer.Retention = .kept
@@ -517,21 +403,6 @@ extension __Dictionary where S: ~Copyable {
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
             >(minimumCapacity: minimum)
         )
-    }
-
-    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
-    @inlinable
-    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        keepingCapacity: Bool
-    )
-    where
-        S == Buffer<
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >
-        >.Shared
-    {
-        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 }
 
