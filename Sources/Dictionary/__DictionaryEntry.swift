@@ -1,5 +1,3 @@
-public import Hash_Table
-
 /// A key and its value: the element a dictionary stores, spelled `Dictionary<K, V>.Entry`.
 @_documentation(visibility: public)
 @frozen
