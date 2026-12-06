@@ -36,6 +36,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/tagged",
             branch: "main"
@@ -79,6 +80,7 @@ let package = Package(
                 .product(name: "Hash Table Test Support", package: "hash-table"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Storage", package: "storage"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .testTarget(
@@ -93,6 +95,7 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
     ],

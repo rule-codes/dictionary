@@ -35,9 +35,15 @@ extension Key {
     }
 }
 
+extension Model.Random {
+    fileprivate mutating func position(below count: Int) -> Int {
+        Int(bitPattern: below(Cardinal(UInt(count))))
+    }
+}
+
 private final class Value {
     let id: Int
-    let serial: Int
+    let serial: Ordinal
     private let census: Model.Census
 
     init(id: Int, census: Model.Census) {
@@ -94,9 +100,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.dictionary = MoveOrdered<Key, Model.Element.Tracked>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(
-                UInt(rng.below(17))
-            )
+            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(Cardinal(rng.below(17)))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -127,7 +131,7 @@ extension DirectStream {
         verdict.record("insert k=\(key.id) g=\(key.group) v=\(valueID)")
         if let displaced = dictionary.insert(
             key: key,
-            value: Model.Element.Tracked(id: valueID, census: census)
+            value: Model.Element.Tracked(id: Ordinal(UInt(valueID)), census: census)
         ) {
             verdict.diverged(["fresh key \(key.id) displaced value id \(displaced.id)"])
         } else {
@@ -136,15 +140,15 @@ extension DirectStream {
     }
 
     mutating func upsert() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         let valueID = mintValueID()
         verdict.record("upsert k=\(entry.key) v=\(entry.value)→\(valueID)")
         if let displaced = dictionary.insert(
             key: Key(id: entry.key, group: entry.group),
-            value: Model.Element.Tracked(id: valueID, census: census)
+            value: Model.Element.Tracked(id: Ordinal(UInt(valueID)), census: census)
         ) {
-            if displaced.id != entry.value {
+            if Int(bitPattern: displaced.id) != entry.value {
                 verdict.diverged(["upsert displaced value id \(displaced.id), model \(entry.value)"]
                 )
             }
@@ -155,11 +159,11 @@ extension DirectStream {
     }
 
     mutating func removePresent() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         verdict.record("remove k=\(entry.key) @\(index)")
         if let removed = dictionary.remove(forKey: Key(id: entry.key, group: entry.group)) {
-            if removed.id != entry.value {
+            if Int(bitPattern: removed.id) != entry.value {
                 verdict.diverged([
                     "removeValue returned value id \(removed.id), model \(entry.value)"
                 ])
@@ -181,7 +185,7 @@ extension DirectStream {
     }
 
     mutating func indexForKey() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         verdict.record("rank k=\(entry.key) @\(index)")
         let found = dictionary.index(forKey: Key(id: entry.key, group: entry.group))
@@ -193,7 +197,7 @@ extension DirectStream {
     }
 
     mutating func keyAt() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         verdict.record("key@\(index)")
         let key = dictionary.key(at: position(index))
@@ -203,12 +207,12 @@ extension DirectStream {
     }
 
     mutating func readValueAt() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         verdict.record("read@\(index)")
         let value = dictionary.peek(at: position(index)) {
             (value: borrowing Model.Element.Tracked) in
-            value.id
+            Int(bitPattern: value.id)
         }
         if value != entry.value {
             verdict.diverged(["withValue(at: \(index)): \(value), model \(entry.value)"])
@@ -216,15 +220,15 @@ extension DirectStream {
     }
 
     mutating func mutateValueAt() {
-        let index = rng.below(model.entries.count)
+        let index = rng.position(below: model.entries.count)
         let entry = model.entries[index]
         let valueID = mintValueID()
         verdict.record("mutate@\(index) v=\(entry.value)→\(valueID)")
         let census = self.census
         let previous = dictionary.modify(at: position(index)) {
             (slot: inout Model.Element.Tracked) -> Int in
-            let old = slot.id
-            slot = Model.Element.Tracked(id: valueID, group: 0, census: census)
+            let old = Int(bitPattern: slot.id)
+            slot = Model.Element.Tracked(id: Ordinal(UInt(valueID)), census: census)
             return old
         }
         if previous != entry.value {
@@ -241,7 +245,7 @@ extension DirectStream {
         var values: [Int] = []
         dictionary.forEach { (key: borrowing Key, value: borrowing Model.Element.Tracked) in
             keys.append(key.id)
-            values.append(value.id)
+            values.append(Int(bitPattern: value.id))
         }
         if keys != model.entries.map({ $0.key }) || values != model.entries.map({ $0.value }) {
             verdict.diverged(["forEach walked \(keys)/\(values), model order broken"])
@@ -276,7 +280,7 @@ extension DirectStream {
             }
             let value = dictionary.peek(at: position(offset)) {
                 (value: borrowing Model.Element.Tracked) in
-                value.id
+                Int(bitPattern: value.id)
             }
             if value != entry.value {
                 findings.append("value(at: \(offset)): \(value), model \(entry.value)")
@@ -310,13 +314,13 @@ extension DirectStream {
 
     mutating func run() {
         let operations = Model.operations(default: 800)
-        var op = 0
+        var op: Ordinal = .zero
         while op < operations, verdict.isClean {
             step()
             if Model.shouldAudit(op: op, of: operations) {
                 verdict.diverged(audit())
             }
-            op += 1
+            op = op.successor.saturating()
         }
     }
 
@@ -353,7 +357,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWOrdered<Key, Value>(
-                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(UInt(rng.below(9)))
+                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(Cardinal(rng.below(9)))
             )
         ]
         self.models = [Reference()]
@@ -381,14 +385,14 @@ extension FleetStream {
     }
 
     mutating func fork() {
-        let source = rng.below(siblings.count)
+        let source = rng.position(below: siblings.count)
         verdict.record("fork ←\(source) (\(siblings.count + 1) siblings)")
         siblings.append(siblings[source])
         models.append(models[source])
     }
 
     mutating func drop() {
-        let target = rng.below(siblings.count)
+        let target = rng.position(below: siblings.count)
         verdict.record("drop \(target)")
         siblings.remove(at: target)
         models.remove(at: target)
@@ -408,7 +412,7 @@ extension FleetStream {
     }
 
     mutating func upsert(on target: Int) {
-        let index = rng.below(models[target].entries.count)
+        let index = rng.position(below: models[target].entries.count)
         let entry = models[target].entries[index]
         let value = freshValue()
         verdict.record("upsert[\(target)] k=\(entry.key) v=\(entry.value)→\(value.id)")
@@ -428,7 +432,7 @@ extension FleetStream {
     }
 
     mutating func removePresent(from target: Int) {
-        let index = rng.below(models[target].entries.count)
+        let index = rng.position(below: models[target].entries.count)
         let entry = models[target].entries[index]
         verdict.record("remove[\(target)] k=\(entry.key)")
         if let removed = siblings[target].remove(
@@ -446,7 +450,7 @@ extension FleetStream {
     }
 
     mutating func positionalReads(on target: Int) {
-        let index = rng.below(models[target].entries.count)
+        let index = rng.position(below: models[target].entries.count)
         let entry = models[target].entries[index]
         verdict.record("entry[\(target)]@\(index)")
         let pair = siblings[target].entry(at: position(index))
@@ -464,7 +468,7 @@ extension FleetStream {
     }
 
     mutating func mutateValueAt(on target: Int) {
-        let index = rng.below(models[target].entries.count)
+        let index = rng.position(below: models[target].entries.count)
         let entry = models[target].entries[index]
         let value = freshValue()
         verdict.record("mutate[\(target)]@\(index) v=\(entry.value)→\(value.id)")
@@ -537,7 +541,7 @@ extension FleetStream {
     }
 
     mutating func step() {
-        let target = rng.below(siblings.count)
+        let target = rng.position(below: siblings.count)
         var branch = rng.below(100)
         if models[target].entries.isEmpty, branch >= 16, branch < 94 { branch = 10 }
 
@@ -558,13 +562,13 @@ extension FleetStream {
 
     mutating func run() {
         let operations = Model.operations(default: 800)
-        var op = 0
+        var op: Ordinal = .zero
         while op < operations, verdict.isClean {
             step()
             if Model.shouldAudit(op: op, of: operations) {
                 verdict.diverged(audit())
             }
-            op += 1
+            op = op.successor.saturating()
         }
     }
 }
