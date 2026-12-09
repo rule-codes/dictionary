@@ -1,6 +1,6 @@
 # dictionary
 
-Use this package when you need a hash map whose keys and values may be `~Copyable`, with the copy behaviour chosen by the store. Start from `Dictionary<K, V>`: a move-only map that is never shared or copied implicitly. When you need copies with value semantics, use `__Dictionary<Ownership.Shared<__DictionaryEntry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>>`. Copies of it share one store until one of them is mutated. This package is unrelated to `Swift.Dictionary`. If you need to reach entries by position, use the sibling package swift-dictionary-ordered instead.
+Use this package when you need a hash map whose keys and values may be `~Copyable`, with the copy behaviour chosen by the store. Start from `Dictionary<K, V>`: a move-only map that is never shared or copied implicitly. When you need copies with value semantics, use `__Dictionary<Ownership.Shared<__DictionaryEntry<K, V>, Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>>`. Copies of it share one store until one of them is mutated. This package is unrelated to `Swift.Dictionary`. If you need to reach entries by position, use the sibling package Dictionary Ordered instead.
 
 ## Laws
 
