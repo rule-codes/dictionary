@@ -6,7 +6,7 @@ public import Tagged
 
 extension __DictionaryOrdered where S: Copyable & Store.`Protocol` & Buffer.`Protocol`, S.Element: Copyable {
 
-    @frozen
+    // UNFROZEN: its state is how iteration walks the store, which may change.
     public struct Iterator: Swift::IteratorProtocol {
         @usableFromInline
         let base: __DictionaryOrdered<S>
