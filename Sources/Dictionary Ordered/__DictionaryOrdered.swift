@@ -38,7 +38,6 @@ extension __DictionaryOrdered: Sendable where S: Sendable & ~Copyable {}
 
 extension __DictionaryOrdered where S: Store.`Protocol` & ~Copyable {
 
-    /// The element the dictionary stores: a key and its value.
     public typealias Entry = S.Element
 }
 

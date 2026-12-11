@@ -1,4 +1,3 @@
-/// A key and its value: the element a dictionary stores, spelled `Dictionary<K, V>.Entry`.
 @_documentation(visibility: public)
 @frozen
 public struct __DictionaryEntry<Key: Swift::Hashable & ~Copyable, Value: ~Copyable>: ~Copyable {

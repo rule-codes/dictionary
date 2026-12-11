@@ -35,7 +35,6 @@ extension __Dictionary: Sendable where S: Sendable & ~Copyable {}
 
 extension __Dictionary where S: Store.`Protocol` & ~Copyable {
 
-    /// The element the dictionary stores: a key and its value.
     public typealias Entry = S.Element
 }
 
