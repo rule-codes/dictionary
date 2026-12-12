@@ -375,6 +375,10 @@ extension __Dictionary where S: ~Copyable {
             >
         >.Shared
     {
+        if store.isUnique {
+            store.modify { column in column.removeAll(capacity: capacity) }
+            return
+        }
         let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
             capacity == .kept ? store.capacity : .zero
         self.store = .init(

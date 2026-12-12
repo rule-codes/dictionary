@@ -343,6 +343,10 @@ extension __DictionaryOrdered where S: ~Copyable {
     @inlinable
     public mutating func removeAll<K: Swift::Hashable, V>(capacity: Buffer.Retention = .kept)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        if store.isUnique {
+            store.modify { column in column.removeAll(capacity: capacity) }
+            return
+        }
         let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
             capacity == .kept ? store.capacity : .zero
         self.store = .init(
@@ -595,6 +599,11 @@ extension __DictionaryOrdered where S: ~Copyable {
         where shouldBeRemoved: (borrowing K, borrowing V) -> Bool
     )
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        var matches = false
+        forEach { key, value in
+            if !matches, shouldBeRemoved(key, value) { matches = true }
+        }
+        guard matches else { return }
         var kept = Self()
         var removed = false
         forEach { key, value in
