@@ -257,6 +257,27 @@ extension `Dictionary Tests` {
             let all = DictProbe2.destroyedSorted
             #expect(all == [70, 80])
         }
+
+        @Test
+        func `removeAll of the boxed move-only lane tears down every value and keeps or releases the capacity`() {
+            DictProbe2.reset()
+            var d = __Dictionary<
+                Buffer<EntryColumn<Int, DictItem2>>.Shared
+            >(minimumCapacity: 32)
+            let reserved = d.capacity
+            d.insert(key: 7, value: DictItem2(70))
+            d.insert(key: 8, value: DictItem2(80))
+            d.removeAll()
+            let destroyed = DictProbe2.destroyedSorted
+            let kept = d.capacity
+            let isEmpty = d.isEmpty
+            #expect(destroyed == [70, 80])
+            #expect(isEmpty)
+            #expect(kept >= reserved)
+            d.removeAll(capacity: .released)
+            let released = d.capacity
+            #expect(released < reserved)
+        }
     }
 }
 

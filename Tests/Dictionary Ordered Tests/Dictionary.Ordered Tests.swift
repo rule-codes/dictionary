@@ -221,6 +221,24 @@ extension `Dictionary.Ordered Tests` {
             #expect(k == 7)
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `a position at the count traps on the direct column`() async {
+            await #expect(processExitsWith: .failure) {
+                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.value(at: rank(1))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a position at the count traps on the shared column`() async {
+            await #expect(processExitsWith: .failure) {
+                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.value(at: rank(1))
+            }
+        }
+
         @Test
         func `the positional doors agree on the shared column`() {
             var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
@@ -387,6 +405,27 @@ extension `Dictionary.Ordered Tests` {
             }
             let all = OrderedProbe2.destroyedSorted
             #expect(all == [70, 80])
+        }
+
+        @Test
+        func `removeAll of the boxed move-only lane tears down every value and keeps or releases the capacity`() {
+            OrderedProbe2.reset()
+            var d = __DictionaryOrdered<
+                Buffer<EntryColumn<Int, OrderedItem2>>.Shared
+            >(minimumCapacity: 32)
+            let reserved = d.capacity
+            d.insert(key: 7, value: OrderedItem2(70))
+            d.insert(key: 8, value: OrderedItem2(80))
+            d.removeAll()
+            let destroyed = OrderedProbe2.destroyedSorted
+            let kept = d.capacity
+            let isEmpty = d.isEmpty
+            #expect(destroyed == [70, 80])
+            #expect(isEmpty)
+            #expect(kept >= reserved)
+            d.removeAll(capacity: .released)
+            let released = d.capacity
+            #expect(released < reserved)
         }
     }
 }

@@ -459,10 +459,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> K
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(
-            position < store.count.map(Ordinal.init),
-            "ordered index domain: position out of bounds"
-        )
+        precondition(position < store.count.map(Ordinal.init))
         return store[position].key
     }
 
@@ -472,10 +469,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> K
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.read { column in
-            precondition(
-                position < column.count.map(Ordinal.init),
-                "ordered index domain: position out of bounds"
-            )
+            precondition(position < column.count.map(Ordinal.init))
             return column[position].key
         }
     }
@@ -485,10 +479,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> V
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(
-            position < store.count.map(Ordinal.init),
-            "ordered index domain: position out of bounds"
-        )
+        precondition(position < store.count.map(Ordinal.init))
         return store[position].value
     }
 
@@ -498,10 +489,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> V
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.read { column in
-            precondition(
-                position < column.count.map(Ordinal.init),
-                "ordered index domain: position out of bounds"
-            )
+            precondition(position < column.count.map(Ordinal.init))
             return column[position].value
         }
     }
@@ -511,10 +499,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> (key: K, value: V)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(
-            position < store.count.map(Ordinal.init),
-            "ordered index domain: position out of bounds"
-        )
+        precondition(position < store.count.map(Ordinal.init))
         return (key: store[position].key, value: store[position].value)
     }
 
@@ -524,10 +509,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> (key: K, value: V)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.read { column in
-            precondition(
-                position < column.count.map(Ordinal.init),
-                "ordered index domain: position out of bounds"
-            )
+            precondition(position < column.count.map(Ordinal.init))
             return (key: column[position].key, value: column[position].value)
         }
     }
@@ -538,10 +520,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(
-            position < store.count.map(Ordinal.init),
-            "ordered index domain: position out of bounds"
-        )
+        precondition(position < store.count.map(Ordinal.init))
         return body(store[position].value)
     }
 
@@ -552,10 +531,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.read { column in
-            precondition(
-                position < column.count.map(Ordinal.init),
-                "ordered index domain: position out of bounds"
-            )
+            precondition(position < column.count.map(Ordinal.init))
             return body(column[position].value)
         }
     }
@@ -569,10 +545,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (inout V) -> R
     ) -> R
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(
-            position < store.count.map(Ordinal.init),
-            "ordered index domain: position out of bounds"
-        )
+        precondition(position < store.count.map(Ordinal.init))
         return body(&store[position].value)
     }
 
@@ -583,10 +556,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.modify { column in
-            precondition(
-                position < column.count.map(Ordinal.init),
-                "ordered index domain: position out of bounds"
-            )
+            precondition(position < column.count.map(Ordinal.init))
             return body(&column[position].value)
         }
     }
