@@ -95,7 +95,6 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
     ],
