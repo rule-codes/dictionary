@@ -28,8 +28,18 @@
             let entry = __DictionaryEntry(key: 1, value: 2)
             let same = __DictionaryEntry(key: 1, value: 3)
 
-            Self.record("__Dictionary.init(minimumCapacity:)", expected: 10) {
+            // CEILING: the elements, the hash slots' two planes and the rank plane, each held by the result.
+            Self.record(
+                "__Dictionary.init(minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 4
+            ) {
                 Benchmark.consume(Unique(minimumCapacity: sixteen).count)
+            }
+            // CEILING: the four of the column, and the box that shares it.
+            Self.record(
+                "__Dictionary.init(minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 5
+            ) {
                 Benchmark.consume(Shared(minimumCapacity: sixteen).count)
             }
             Self.record("__Dictionary.insert(key:value:)", expected: 0) {
