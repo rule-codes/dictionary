@@ -140,7 +140,7 @@ extension __DictionaryOrdered where S: ~Copyable {
             }
         ) {
             var displaced = consume value
-            swap(&store[slot].value, &displaced)
+            Swift::swap(&store[slot].value, &displaced)
             return displaced
         }
         _ = store.insert(__DictionaryEntry(key: key, value: value))
@@ -165,7 +165,7 @@ extension __DictionaryOrdered where S: ~Copyable {
             ) {
 
                 var displaced = consume entry
-                swap(&column[slot].value, &displaced.value)
+                Swift::swap(&column[slot].value, &displaced.value)
                 return displaced.take()
             }
             _ = column.insert(entry)
@@ -565,53 +565,183 @@ extension __DictionaryOrdered where S: ~Copyable {
 extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
-    public mutating func removeAll<K: Swift::Hashable, V>(
-        where shouldBeRemoved: (borrowing K, borrowing V) -> Bool
-    )
-    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        var matches = false
-        forEach { key, value in
-            if !matches, shouldBeRemoved(key, value) { matches = true }
-        }
-        guard matches else { return }
-        var kept = Self()
-        var removed = false
-        forEach { key, value in
-            if shouldBeRemoved(key, value) {
-                removed = true
-            } else {
-                kept.insert(key: copy key, value: copy value)
-            }
-        }
-        if removed { self = kept }
+    @discardableResult
+    public mutating func insert<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        key: consuming K,
+        value: consuming V,
+        at position: Index::Index<__DictionaryEntry<K, V>>
+    ) -> V?
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        let end = store.count.map(Ordinal.init)
+        let displaced = insert(key: key, value: value)
+        if position < end, end < store.count.map(Ordinal.init) { move(at: end, to: position) }
+        return displaced
     }
 
     @inlinable
     @discardableResult
-    public mutating func insert<K: Swift::Hashable, V>(
-        key: K,
-        value: V,
+    public mutating func insert<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        key: consuming K,
+        value: consuming V,
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> V?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        if contains(key: key) {
-            return insert(key: key, value: value)
+        let end = store.count.map(Ordinal.init)
+        let displaced = insert(key: key, value: value)
+        if position < end, end < store.count.map(Ordinal.init) { move(at: end, to: position) }
+        return displaced
+    }
+
+    @inlinable
+    @discardableResult
+    public mutating func replace<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        at position: Index::Index<__DictionaryEntry<K, V>>,
+        with replacement: consuming __DictionaryEntry<K, V>
+    ) -> __DictionaryEntry<K, V>
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.replace(at: position, with: replacement)
+    }
+
+    @inlinable
+    @discardableResult
+    public mutating func replace<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        at position: Index::Index<__DictionaryEntry<K, V>>,
+        with replacement: consuming __DictionaryEntry<K, V>
+    ) -> __DictionaryEntry<K, V>
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify(consuming: replacement) { column, replacement in
+            column.replace(at: position, with: replacement)
         }
-        var rearranged = Self()
-        var current: Index::Index<__DictionaryEntry<K, V>> = .zero
-        var placed = false
-        forEach { existing, existingValue in
-            if current == position {
-                rearranged.insert(key: key, value: value)
-                placed = true
-            }
-            rearranged.insert(key: copy existing, value: copy existingValue)
-            current += .one
-        }
-        if !placed {
-            rearranged.insert(key: key, value: value)
-        }
-        self = rearranged
-        return nil
+    }
+}
+
+extension __DictionaryOrdered where S: ~Copyable {
+
+    @inlinable
+    @discardableResult
+    public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at position: Index::Index<__DictionaryEntry<K, V>>) -> __DictionaryEntry<K, V>
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.remove(at: position)
+    }
+
+    @inlinable
+    @discardableResult
+    public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at position: Index::Index<__DictionaryEntry<K, V>>) -> __DictionaryEntry<K, V>
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.remove(at: position) }
+    }
+
+    @inlinable
+    public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(in bounds: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.remove(in: bounds)
+    }
+
+    @inlinable
+    public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(in bounds: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>)
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.remove(in: bounds) }
+    }
+
+    @inlinable
+    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        where shouldBeRemoved: (borrowing K, borrowing V) -> Bool
+    )
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.removeAll { shouldBeRemoved($0.key, $0.value) }
+    }
+
+    @inlinable
+    public mutating func removeAll<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        where shouldBeRemoved: (borrowing K, borrowing V) -> Bool
+    )
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.removeAll { shouldBeRemoved($0.key, $0.value) } }
+    }
+}
+
+extension __DictionaryOrdered where S: ~Copyable {
+
+    @inlinable
+    public mutating func swap<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at i: Index::Index<__DictionaryEntry<K, V>>, with j: Index::Index<__DictionaryEntry<K, V>>)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.swap(at: i, with: j)
+    }
+
+    @inlinable
+    public mutating func swap<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at i: Index::Index<__DictionaryEntry<K, V>>, with j: Index::Index<__DictionaryEntry<K, V>>)
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.swap(at: i, with: j) }
+    }
+
+    @inlinable
+    public mutating func move<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at source: Index::Index<__DictionaryEntry<K, V>>, to destination: Index::Index<__DictionaryEntry<K, V>>)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.move(at: source, to: destination)
+    }
+
+    @inlinable
+    public mutating func move<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at source: Index::Index<__DictionaryEntry<K, V>>, to destination: Index::Index<__DictionaryEntry<K, V>>)
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.move(at: source, to: destination) }
+    }
+
+    @inlinable
+    public mutating func reverse<K: Swift::Hashable & ~Copyable, V: ~Copyable>()
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.reverse()
+    }
+
+    @inlinable
+    public mutating func reverse<K: Swift::Hashable & ~Copyable, V: ~Copyable>()
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.reverse() }
+    }
+
+    @inlinable
+    public mutating func shuffle<K: Swift::Hashable & ~Copyable, V: ~Copyable>(using generator: inout some RandomNumberGenerator)
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.shuffle(using: &generator)
+    }
+
+    @inlinable
+    public mutating func shuffle<K: Swift::Hashable & ~Copyable, V: ~Copyable>(using generator: inout some RandomNumberGenerator)
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.shuffle(using: &generator) }
+    }
+}
+
+extension __DictionaryOrdered where S: ~Copyable {
+
+    @inlinable
+    public mutating func sort<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        by areInIncreasingOrder: (borrowing __DictionaryEntry<K, V>, borrowing __DictionaryEntry<K, V>) -> Bool
+    )
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.sort(by: areInIncreasingOrder)
+    }
+
+    @inlinable
+    public mutating func sort<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        by areInIncreasingOrder: (borrowing __DictionaryEntry<K, V>, borrowing __DictionaryEntry<K, V>) -> Bool
+    )
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.sort(by: areInIncreasingOrder) }
+    }
+
+    @inlinable
+    public mutating func partition<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        by belongsInSecondPartition: (borrowing K, borrowing V) -> Bool
+    ) -> Index::Index<__DictionaryEntry<K, V>>
+    where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
+        store.partition { belongsInSecondPartition($0.key, $0.value) }
+    }
+
+    @inlinable
+    public mutating func partition<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
+        by belongsInSecondPartition: (borrowing K, borrowing V) -> Bool
+    ) -> Index::Index<__DictionaryEntry<K, V>>
+    where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
+        store.modify { $0.partition { belongsInSecondPartition($0.key, $0.value) } }
     }
 }

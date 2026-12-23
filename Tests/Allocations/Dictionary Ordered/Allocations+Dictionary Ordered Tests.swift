@@ -22,6 +22,7 @@
         func `Dictionary Ordered counted by hand`() {
             let sixteen = Index<__DictionaryEntry<Int, Int>>.Count(16)
             let first = Index<__DictionaryEntry<Int, Int>>(Ordinal(0))
+            let second = Index<__DictionaryEntry<Int, Int>>(Ordinal(1))
             var unique = Unique(minimumCapacity: sixteen)
             var shared = Shared(minimumCapacity: sixteen)
             for key in 1...4 {
@@ -48,7 +49,50 @@
                 Benchmark.consume(shared.insert(key: 5, value: 5))
             }
             Self.record("__DictionaryOrdered.insert(key:value:at:)", expected: 0) {
+                Benchmark.consume(unique.insert(key: 1, value: 9, at: first))
                 Benchmark.consume(shared.insert(key: 1, value: 9, at: first))
+            }
+            Self.record("__DictionaryOrdered.swap(at:with:)", expected: 0) {
+                unique.swap(at: first, with: second)
+                shared.swap(at: first, with: second)
+            }
+            Self.record("__DictionaryOrdered.move(at:to:)", expected: 0) {
+                unique.move(at: first, to: second)
+                shared.move(at: first, to: second)
+            }
+            Self.record("__DictionaryOrdered.reverse()", expected: 0) {
+                unique.reverse()
+                shared.reverse()
+            }
+            var generator = SystemRandomNumberGenerator()
+            Self.record("__DictionaryOrdered.shuffle(using:)", expected: 0) {
+                unique.shuffle(using: &generator)
+                shared.shuffle(using: &generator)
+            }
+            Self.record("__DictionaryOrdered.partition(by:)", expected: 0) {
+                Benchmark.consume(unique.partition { key, _ in key == 1 })
+                Benchmark.consume(shared.partition { key, _ in key == 1 })
+            }
+            Self.record("__DictionaryOrdered.replace(at:with:)", expected: 0) {
+                Benchmark.consume(unique.replace(at: first, with: __DictionaryEntry(key: unique.key(at: first), value: 3)))
+                Benchmark.consume(shared.replace(at: first, with: __DictionaryEntry(key: shared.key(at: first), value: 3)))
+            }
+            Self.record("__DictionaryOrdered.remove(at:)", expected: 0) {
+                let uniqueEntry = unique.remove(at: second)
+                Benchmark.consume(unique.insert(key: uniqueEntry.key, value: 1))
+                let sharedEntry = shared.remove(at: second)
+                Benchmark.consume(shared.insert(key: sharedEntry.key, value: 1))
+            }
+            Self.record("__DictionaryOrdered.remove(in:)", expected: 0) {
+                let uniqueKey = unique.key(at: first)
+                unique.remove(in: first..<second)
+                Benchmark.consume(unique.insert(key: uniqueKey, value: 1))
+                let sharedKey = shared.key(at: first)
+                shared.remove(in: first..<second)
+                Benchmark.consume(shared.insert(key: sharedKey, value: 1))
+            }
+            Self.record("__DictionaryOrdered.sort(by:)", expected: 1) {
+                unique.sort { $0.key < $1.key }
             }
             Self.record("__DictionaryOrdered.set(_:_:)", expected: 0) { shared.set(2, 7) }
             Self.record("__DictionaryOrdered.subscript(_:)", expected: 0) {
@@ -98,6 +142,7 @@
                 shared.insert(key: 4, value: 4)
             }
             Self.record("__DictionaryOrdered.removeAll(where:)", expected: 0) {
+                unique.removeAll { key, _ in key > 100 }
                 shared.removeAll { key, _ in key > 100 }
             }
             Self.record("__DictionaryOrdered.removeAll(capacity:)", expected: 0) {
