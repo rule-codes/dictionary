@@ -11,11 +11,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/dictionary", branch: "main")`
 - `.product(name: "Dictionary", package: "dictionary")`
 - `.product(name: "Dictionary Ordered", package: "dictionary")`
+- `.product(name: "Dictionary Persistent", package: "dictionary")`
 
 ## Products
 
 - `Dictionary` (library)
 - `Dictionary Ordered` (library)
+- `Dictionary Persistent` (library)
 
 ## Platforms
 
