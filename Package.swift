@@ -16,6 +16,12 @@ let package = Package(
         .library(name: "Dictionary Ordered", targets: ["Dictionary Ordered"]),
         .library(name: "Dictionary Persistent", targets: ["Dictionary Persistent"]),
     ],
+    traits: [
+        .trait(
+            name: "Persistent",
+            description: "Dictionary Persistent: a dictionary whose copies share what did not change"
+        )
+    ],
     dependencies: [
         .package(
             url: "https://github.com/rule-codes/store",
@@ -82,10 +88,10 @@ let package = Package(
             name: "Dictionary Persistent",
             dependencies: [
                 .target(name: "Dictionary"),
-                .product(name: "Hash Trie", package: "hash-trie"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Hash Trie", package: "hash-trie", condition: .when(traits: ["Persistent"])),
+                .product(name: "Store", package: "store", condition: .when(traits: ["Persistent"])),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Persistent"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Persistent"])),
             ]
         ),
         .testTarget(

@@ -1,1 +1,3 @@
-@_exported public import Dictionary
+#if Persistent
+    @_exported public import Dictionary
+#endif

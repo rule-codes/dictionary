@@ -19,6 +19,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Dictionary Ordered` (library)
 - `Dictionary Persistent` (library)
 
+## Traits
+
+- `Persistent`
+
 ## Platforms
 
 - macOS 27

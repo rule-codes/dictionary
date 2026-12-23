@@ -1,10 +1,12 @@
-public import Dictionary
+#if Persistent
+    public import Dictionary
 
-public protocol __DictionaryEntryProtocol {
+    public protocol __DictionaryEntryProtocol {
 
-    associatedtype Key: Swift::Hashable
+        associatedtype Key: Swift::Hashable
 
-    associatedtype Value
-}
+        associatedtype Value
+    }
 
-extension __DictionaryEntry: __DictionaryEntryProtocol {}
+    extension __DictionaryEntry: __DictionaryEntryProtocol {}
+#endif
