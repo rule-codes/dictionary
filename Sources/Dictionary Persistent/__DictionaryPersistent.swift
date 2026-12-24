@@ -8,17 +8,16 @@
     @frozen
     public struct __DictionaryPersistent<Key: Swift::Hashable, Value> {
 
-        @usableFromInline
-        var trie: Hash.Trie<Key, Value>
+        public var trie: Hash.Trie<Key, Value>
 
         @inlinable
-        init(_ trie: Hash.Trie<Key, Value>) {
+        public init(trie: Hash.Trie<Key, Value>) {
             self.trie = trie
         }
 
         @inlinable
         public init() {
-            self.init(.init())
+            self.init(trie: .init())
         }
     }
 
@@ -96,7 +95,7 @@
             _ other: Self,
             resolving rule: (Key, Value, Value) throws(E) -> Value
         ) throws(E) -> Self {
-            Self(try trie.algebra.union(other.trie, resolving: rule))
+            Self(trie: try trie.algebra.union(other.trie, resolving: rule))
         }
     }
 #endif

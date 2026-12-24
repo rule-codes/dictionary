@@ -23,6 +23,13 @@
         }
 
         @Test
+        func `the trie of a dictionary makes that dictionary again`() {
+            var dictionary = Persistent<String, Int>()
+            dictionary["a"] = 1
+            #expect(Persistent<String, Int>(trie: dictionary.trie) == dictionary)
+        }
+
+        @Test
         func `a key set to nil is removed`() {
             var dictionary = Persistent<String, Int>()
             dictionary["a"] = 1
