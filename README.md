@@ -11,7 +11,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/dictionary", branch: "main")`
 - `.product(name: "Dictionary", package: "dictionary")`
 - `.product(name: "Dictionary Ordered", package: "dictionary")`
-- `.product(name: "Dictionary Persistent", package: "dictionary")`
+- `.product(name: "Dictionary Persistent", package: "dictionary")`, which needs `traits: ["Persistent"]` on the `.package` line
 
 ## Products
 
@@ -48,3 +48,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `__DictionaryOrdered.Entry` (typealias)
 - `__DictionaryOrdered.Iterator` (struct)
 - `__DictionaryOrdered.Shared` (typealias)
+
+### Dictionary_Persistent
+
+- `__Dictionary.Persistent` (typealias)
+- `__DictionaryPersistent` (struct)
+- `__DictionaryPersistent.Entry` (typealias)
+- `__DictionaryPersistent.Iterator` (struct)
