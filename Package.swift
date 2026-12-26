@@ -43,6 +43,7 @@ let package = Package(
             traits: ["Generational", "Memory"]
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
+        .package(url: "https://github.com/rule-codes/span", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(
@@ -79,6 +80,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Storage", package: "storage"),
+                .product(name: "Span", package: "span"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Tagged", package: "tagged"),

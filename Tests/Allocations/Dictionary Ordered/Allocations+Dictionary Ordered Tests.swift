@@ -13,6 +13,21 @@
     import Storage
     import Testing
 
+    private protocol Reading {
+        func sum() -> Int
+    }
+
+    private struct Reader<V>: Reading {
+        var dictionary: __DictionaryOrdered<Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<Int, V>>>.Linear>>.Shared>
+
+        func sum() -> Int {
+            var sum = 0
+            for entry in dictionary { sum &+= entry.key }
+            dictionary.forEach { key, _ in sum &+= key }
+            return sum
+        }
+    }
+
     extension Allocations {
         typealias Column = Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<Int, Int>>>.Linear>
         typealias Unique = __DictionaryOrdered<Column>
@@ -160,9 +175,9 @@
             Self.record("__DictionaryOrdered.makeIterator()", expected: 0) {
                 Benchmark.consume(shared.makeIterator())
             }
+            let reader: any Reading = Reader(dictionary: shared)
             Self.record("__DictionaryOrdered.Iterator.next()", expected: 0) {
-                var iterator = shared.makeIterator()
-                Benchmark.consume(iterator.next())
+                Benchmark.consume(reader.sum())
             }
             Self.record("__DictionaryOrdered.underestimatedCount", expected: 0) {
                 Benchmark.consume(shared.underestimatedCount)

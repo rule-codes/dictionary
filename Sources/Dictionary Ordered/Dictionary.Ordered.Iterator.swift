@@ -1,10 +1,12 @@
 public import Buffer
 public import Cardinal
 public import Index
+public import Span
 public import Store
 public import Tagged
 
-extension __DictionaryOrdered where S: Copyable & Store.`Protocol` & Buffer.`Protocol`, S.Element: Copyable {
+extension __DictionaryOrdered
+where S: Copyable & Store.`Protocol` & Buffer.`Protocol` & Span.`Protocol`, S.Element: Copyable {
 
     // UNFROZEN: its state is how iteration walks the store, which may change.
     public struct Iterator: Swift::IteratorProtocol {
@@ -28,6 +30,6 @@ extension __DictionaryOrdered.Iterator {
     public mutating func next() -> S.Element? {
         guard position < base.store.count.map(Ordinal.init) else { return nil }
         defer { position += .one }
-        return base.store[position]
+        return base.store.span[Int(bitPattern: position)]
     }
 }

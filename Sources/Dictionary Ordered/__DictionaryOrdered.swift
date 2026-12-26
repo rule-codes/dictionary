@@ -7,6 +7,7 @@ public import Hash_Table
 public import Hash_Table_Indexed
 import Index
 public import Memory
+public import Span
 public import Storage
 public import Store
 public import Tagged
@@ -86,7 +87,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 }
 
 extension __DictionaryOrdered: Swift::Sequence
-where S: Copyable & Store.`Protocol` & Buffer.`Protocol`, S.Element: Copyable {
+where S: Copyable & Store.`Protocol` & Buffer.`Protocol` & Span.`Protocol`, S.Element: Copyable {
 
     public typealias Element = S.Element
 
