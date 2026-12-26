@@ -59,116 +59,311 @@
             ) {
                 Benchmark.consume(Shared(minimumCapacity: sixteen).count)
             }
-            Self.record("__DictionaryOrdered.insert(key:value:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.insert(key: K, value: V) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.insert(key: 5, value: 5))
+            }
+            Self.record(
+                "__DictionaryOrdered.insert(key: K, value: V) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.insert(key: 5, value: 5))
             }
-            Self.record("__DictionaryOrdered.insert(key:value:at:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.insert(key: K, value: V, at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.insert(key: 1, value: 9, at: first))
+            }
+            Self.record(
+                "__DictionaryOrdered.insert(key: K, value: V, at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.insert(key: 1, value: 9, at: first))
             }
-            Self.record("__DictionaryOrdered.swap(at:with:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.swap(at: Index::Index<__DictionaryEntry<K, V>>, with: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.swap(at: first, with: second)
+            }
+            Self.record(
+                "__DictionaryOrdered.swap(at: Index::Index<__DictionaryEntry<K, V>>, with: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 shared.swap(at: first, with: second)
             }
-            Self.record("__DictionaryOrdered.move(at:to:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.move(at: Index::Index<__DictionaryEntry<K, V>>, to: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.move(at: first, to: second)
+            }
+            Self.record(
+                "__DictionaryOrdered.move(at: Index::Index<__DictionaryEntry<K, V>>, to: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 shared.move(at: first, to: second)
             }
-            Self.record("__DictionaryOrdered.reverse()", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.reverse() where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.reverse()
+            }
+            Self.record(
+                "__DictionaryOrdered.reverse() where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 shared.reverse()
             }
             var generator = SystemRandomNumberGenerator()
-            Self.record("__DictionaryOrdered.shuffle(using:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.shuffle(using: inout some RandomNumberGenerator) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.shuffle(using: &generator)
+            }
+            Self.record(
+                "__DictionaryOrdered.shuffle(using: inout some RandomNumberGenerator) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 shared.shuffle(using: &generator)
             }
-            Self.record("__DictionaryOrdered.partition(by:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.partition(by: (borrowing K, borrowing V) -> Bool) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.partition { key, _ in key == 1 })
+            }
+            Self.record(
+                "__DictionaryOrdered.partition(by: (borrowing K, borrowing V) -> Bool) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.partition { key, _ in key == 1 })
             }
-            Self.record("__DictionaryOrdered.replace(at:with:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.replace(at: Index::Index<__DictionaryEntry<K, V>>, with: __DictionaryEntry<K, V>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.replace(at: first, with: __DictionaryEntry(key: unique.key(at: first), value: 3)))
+            }
+            Self.record(
+                "__DictionaryOrdered.replace(at: Index::Index<__DictionaryEntry<K, V>>, with: __DictionaryEntry<K, V>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.replace(at: first, with: __DictionaryEntry(key: shared.key(at: first), value: 3)))
             }
-            Self.record("__DictionaryOrdered.remove(at:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.remove(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 let uniqueEntry = unique.remove(at: second)
                 Benchmark.consume(unique.insert(key: uniqueEntry.key, value: 1))
+            }
+            Self.record(
+                "__DictionaryOrdered.remove(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 let sharedEntry = shared.remove(at: second)
                 Benchmark.consume(shared.insert(key: sharedEntry.key, value: 1))
             }
-            Self.record("__DictionaryOrdered.remove(in:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.remove(in: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 let uniqueKey = unique.key(at: first)
                 unique.remove(in: first..<second)
                 Benchmark.consume(unique.insert(key: uniqueKey, value: 1))
+            }
+            Self.record(
+                "__DictionaryOrdered.remove(in: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 let sharedKey = shared.key(at: first)
                 shared.remove(in: first..<second)
                 Benchmark.consume(shared.insert(key: sharedKey, value: 1))
             }
-            Self.record("__DictionaryOrdered.sort(by:)", expected: 1) {
+            Self.record(
+                "__DictionaryOrdered.sort(by: (borrowing __DictionaryEntry<K, V>, borrowing __DictionaryEntry<K, V>) -> Bool) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 1
+            ) {
                 unique.sort { $0.key < $1.key }
+            }
+            Self.record(
+                "__DictionaryOrdered.sort(by: (borrowing __DictionaryEntry<K, V>, borrowing __DictionaryEntry<K, V>) -> Bool) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 1
+            ) {
+                shared.sort { $0.key < $1.key }
             }
             Self.record("__DictionaryOrdered.set(_:_:)", expected: 0) { shared.set(2, 7) }
             Self.record("__DictionaryOrdered.subscript(_:)", expected: 0) {
                 Benchmark.consume(shared[3])
                 shared[3] = 8
             }
-            Self.record("__DictionaryOrdered.contains(key:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.contains(key: K) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.contains(key: 3))
+            }
+            Self.record(
+                "__DictionaryOrdered.contains(key: K) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.contains(key: 3))
             }
-            Self.record("__DictionaryOrdered.index(forKey:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.index(forKey: K) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.index(forKey: 3))
+            }
+            Self.record(
+                "__DictionaryOrdered.index(forKey: K) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.index(forKey: 3))
             }
-            Self.record("__DictionaryOrdered.key(at:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.key(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.key(at: first))
+            }
+            Self.record(
+                "__DictionaryOrdered.key(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.key(at: first))
             }
-            Self.record("__DictionaryOrdered.value(at:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.value(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.value(at: first))
+            }
+            Self.record(
+                "__DictionaryOrdered.value(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.value(at: first))
             }
-            Self.record("__DictionaryOrdered.entry(at:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.entry(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.entry(at: first))
+            }
+            Self.record(
+                "__DictionaryOrdered.entry(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.entry(at: first))
             }
-            Self.record("__DictionaryOrdered.peek(at:_:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.peek(at: Index::Index<__DictionaryEntry<K, V>>, _: (borrowing V) -> R) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.peek(at: first) { $0 + 1 })
+            }
+            Self.record(
+                "__DictionaryOrdered.peek(at: Index::Index<__DictionaryEntry<K, V>>, _: (borrowing V) -> R) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.peek(at: first) { $0 + 1 })
             }
-            Self.record("__DictionaryOrdered.modify(at:_:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.modify(at: Index::Index<__DictionaryEntry<K, V>>, _: (inout V) -> R) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.modify(at: first) { $0 += 1 })
+            }
+            Self.record(
+                "__DictionaryOrdered.modify(at: Index::Index<__DictionaryEntry<K, V>>, _: (inout V) -> R) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.modify(at: first) { $0 += 1 })
             }
-            Self.record("__DictionaryOrdered.peek(forKey:_:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.peek(forKey: K, _: (borrowing V) -> R) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.peek(forKey: 2) { $0 + 1 })
+            }
+            Self.record(
+                "__DictionaryOrdered.peek(forKey: K, _: (borrowing V) -> R) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.peek(forKey: 2) { $0 + 1 })
             }
-            Self.record("__DictionaryOrdered.modify(forKey:_:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.modify(forKey: K, _: (inout V) -> R) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.modify(forKey: 2) { $0 += 1 })
+            }
+            Self.record(
+                "__DictionaryOrdered.modify(forKey: K, _: (inout V) -> R) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 Benchmark.consume(shared.modify(forKey: 2) { $0 += 1 })
             }
-            Self.record("__DictionaryOrdered.remove(forKey:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.remove(forKey: K) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 Benchmark.consume(unique.remove(forKey: 4))
-                Benchmark.consume(shared.remove(forKey: 4))
                 unique.insert(key: 4, value: 4)
+            }
+            Self.record(
+                "__DictionaryOrdered.remove(forKey: K) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
+                Benchmark.consume(shared.remove(forKey: 4))
                 shared.insert(key: 4, value: 4)
             }
-            Self.record("__DictionaryOrdered.removeAll(where:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.removeAll(where: (borrowing K, borrowing V) -> Bool) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.removeAll { key, _ in key > 100 }
+            }
+            Self.record(
+                "__DictionaryOrdered.removeAll(where: (borrowing K, borrowing V) -> Bool) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
                 shared.removeAll { key, _ in key > 100 }
             }
-            Self.record("__DictionaryOrdered.removeAll(capacity:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.removeAll(capacity: Buffer.Retention) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 unique.removeAll(capacity: .kept)
-                shared.removeAll(capacity: .kept)
                 unique.insert(key: 1, value: 1)
+            }
+            Self.record(
+                "__DictionaryOrdered.removeAll(capacity: Buffer.Retention) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
+                shared.removeAll(capacity: .kept)
                 shared.insert(key: 1, value: 1)
             }
-            Self.record("__DictionaryOrdered.forEach(_:)", expected: 0) {
+            Self.record(
+                "__DictionaryOrdered.forEach(_: (borrowing K, borrowing V) -> Void) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 0
+            ) {
                 var sum = 0
                 unique.forEach { key, value in sum += key + value }
+                Benchmark.consume(sum)
+            }
+            Self.record(
+                "__DictionaryOrdered.forEach(_: (borrowing K, borrowing V) -> Void) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
+                expected: 0
+            ) {
+                var sum = 0
                 shared.forEach { key, value in sum += key + value }
                 Benchmark.consume(sum)
             }
@@ -185,8 +380,16 @@
             Self.record("__DictionaryOrdered.count", expected: 0) { Benchmark.consume(unique.count) }
             Self.record("__DictionaryOrdered.isEmpty", expected: 0) { Benchmark.consume(shared.isEmpty) }
             Self.record("__DictionaryOrdered.capacity", expected: 0) { Benchmark.consume(unique.capacity) }
-            Self.record("__DictionaryOrdered.clone()", expected: 10) {
+            Self.record(
+                "__DictionaryOrdered.clone() where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
+                expected: 2
+            ) {
                 Benchmark.consume(unique.clone().count)
+            }
+            Self.record(
+                "__DictionaryOrdered.clone() where S: Copyable, S: Store.Protocol",
+                expected: 3
+            ) {
                 Benchmark.consume(shared.clone().count)
             }
             Self.record("__DictionaryOrdered.take()", expected: 4) {
