@@ -25,6 +25,11 @@ private func rank(_ n: UInt) -> Index<__DictionaryEntry<Int, Int>> {
     Index(Ordinal(n))
 }
 
+private func isAlone(_ dictionary: consuming CoWOrdered<Int, Int>) -> Bool {
+    var store = dictionary.take()
+    return store.isUnique
+}
+
 enum `Dictionary.Ordered Tests` {}
 
 extension `Dictionary.Ordered Tests` {
@@ -280,6 +285,8 @@ extension `Dictionary.Ordered Tests` {
             var pairs: [[Int]] = []
             d.forEach { pairs.append([$0, $1]) }
             #expect(pairs == [[7, 70], [8, 80], [9, 90]])
+            let isAlone = isAlone(consume d)
+            #expect(!isAlone, "a refused edit took a storage of its own")
             #expect(copy.map(\.value) == [70, 80, 90])
         }
 

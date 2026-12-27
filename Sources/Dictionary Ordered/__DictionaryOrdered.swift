@@ -456,8 +456,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> K
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(position < store.count.map(Ordinal.init))
-        return store[position].key
+        store[position].key
     }
 
     @inlinable
@@ -465,10 +464,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> K
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column in
-            precondition(position < column.count.map(Ordinal.init))
-            return column[position].key
-        }
+        store.read { column in column[position].key }
     }
 
     @inlinable
@@ -476,8 +472,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> V
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(position < store.count.map(Ordinal.init))
-        return store[position].value
+        store[position].value
     }
 
     @inlinable
@@ -485,10 +480,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> V
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column in
-            precondition(position < column.count.map(Ordinal.init))
-            return column[position].value
-        }
+        store.read { column in column[position].value }
     }
 
     @inlinable
@@ -496,8 +488,8 @@ extension __DictionaryOrdered where S: ~Copyable {
         at position: Index::Index<__DictionaryEntry<K, V>>
     ) -> (key: K, value: V)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(position < store.count.map(Ordinal.init))
-        return (key: store[position].key, value: store[position].value)
+        let entry = store[position]
+        return (key: entry.key, value: entry.value)
     }
 
     @inlinable
@@ -506,8 +498,8 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> (key: K, value: V)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         store.read { column in
-            precondition(position < column.count.map(Ordinal.init))
-            return (key: column[position].key, value: column[position].value)
+            let entry = column[position]
+            return (key: entry.key, value: entry.value)
         }
     }
 
@@ -517,8 +509,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        precondition(position < store.count.map(Ordinal.init))
-        return body(store[position].value)
+        body(store[position].value)
     }
 
     @inlinable
@@ -527,10 +518,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         _ body: (borrowing V) -> R
     ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column in
-            precondition(position < column.count.map(Ordinal.init))
-            return body(column[position].value)
-        }
+        store.read { column in body(column[position].value) }
     }
 }
 
