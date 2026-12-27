@@ -594,8 +594,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         with replacement: consuming __DictionaryEntry<K, V>
     ) -> __DictionaryEntry<K, V>?
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init), store[position] == replacement else { return nil }
-        return store.replace(at: position, with: replacement)
+        store.replace(at: position, with: replacement)
     }
 
     @inlinable
@@ -606,9 +605,8 @@ extension __DictionaryOrdered where S: ~Copyable {
     ) -> __DictionaryEntry<K, V>?
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         guard position < store.count.map(Ordinal.init) else { return nil }
-        return store.modify(consuming: replacement) { column, replacement -> __DictionaryEntry<K, V>? in
-            guard column[position] == replacement else { return nil }
-            return column.replace(at: position, with: replacement)
+        return store.modify(consuming: replacement) { column, replacement in
+            column.replace(at: position, with: replacement)
         }
     }
 }
@@ -619,8 +617,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     @discardableResult
     public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at position: Index::Index<__DictionaryEntry<K, V>>) -> __DictionaryEntry<K, V>?
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init) else { return nil }
-        return store.remove(at: position)
+        store.remove(at: position)
     }
 
     @inlinable
@@ -635,9 +632,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     @discardableResult
     public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(in bounds: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard bounds.upperBound <= store.count.map(Ordinal.init) else { return false }
         store.remove(in: bounds)
-        return true
     }
 
     @inlinable
@@ -645,8 +640,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     public mutating func remove<K: Swift::Hashable & ~Copyable, V: ~Copyable>(in bounds: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>) -> Bool
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         guard bounds.upperBound <= store.count.map(Ordinal.init) else { return false }
-        store.modify { $0.remove(in: bounds) }
-        return true
+        return store.modify { $0.remove(in: bounds) }
     }
 
     @inlinable
@@ -672,10 +666,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     @discardableResult
     public mutating func swap<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at i: Index::Index<__DictionaryEntry<K, V>>, with j: Index::Index<__DictionaryEntry<K, V>>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        let end = store.count.map(Ordinal.init)
-        guard i < end, j < end else { return false }
         store.swap(at: i, with: j)
-        return true
     }
 
     @inlinable
@@ -684,18 +675,14 @@ extension __DictionaryOrdered where S: ~Copyable {
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         let end = store.count.map(Ordinal.init)
         guard i < end, j < end else { return false }
-        store.modify { $0.swap(at: i, with: j) }
-        return true
+        return store.modify { $0.swap(at: i, with: j) }
     }
 
     @inlinable
     @discardableResult
     public mutating func move<K: Swift::Hashable & ~Copyable, V: ~Copyable>(at source: Index::Index<__DictionaryEntry<K, V>>, to destination: Index::Index<__DictionaryEntry<K, V>>) -> Bool
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        let end = store.count.map(Ordinal.init)
-        guard source < end, destination < end else { return false }
         store.move(at: source, to: destination)
-        return true
     }
 
     @inlinable
@@ -704,8 +691,7 @@ extension __DictionaryOrdered where S: ~Copyable {
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         let end = store.count.map(Ordinal.init)
         guard source < end, destination < end else { return false }
-        store.modify { $0.move(at: source, to: destination) }
-        return true
+        return store.modify { $0.move(at: source, to: destination) }
     }
 
     @inlinable
