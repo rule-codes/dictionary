@@ -201,8 +201,8 @@ extension DirectStream {
         let entry = model.entries[index]
         verdict.record("key@\(index)")
         let key = dictionary.key(at: position(index))
-        if key?.id != entry.key {
-            verdict.diverged(["key(at: \(index)): id \(String(describing: key?.id)), model \(entry.key)"])
+        if key.id != entry.key {
+            verdict.diverged(["key(at: \(index)): id \(key.id), model \(entry.key)"])
         }
     }
 
@@ -215,7 +215,7 @@ extension DirectStream {
             Int(bitPattern: value.id)
         }
         if value != entry.value {
-            verdict.diverged(["withValue(at: \(index)): \(String(describing: value)), model \(entry.value)"])
+            verdict.diverged(["withValue(at: \(index)): \(value), model \(entry.value)"])
         }
     }
 
@@ -275,15 +275,15 @@ extension DirectStream {
                 )
             }
             let key = dictionary.key(at: position(offset))
-            if key?.id != entry.key {
-                findings.append("key(at: \(offset)): \(String(describing: key?.id)), model \(entry.key)")
+            if key.id != entry.key {
+                findings.append("key(at: \(offset)): \(key.id), model \(entry.key)")
             }
             let value = dictionary.peek(at: position(offset)) {
                 (value: borrowing Model.Element.Tracked) in
                 Int(bitPattern: value.id)
             }
             if value != entry.value {
-                findings.append("value(at: \(offset)): \(String(describing: value)), model \(entry.value)")
+                findings.append("value(at: \(offset)): \(value), model \(entry.value)")
             }
         }
         for retired in model.graveyard where !model.keys.contains(retired.key) {
@@ -454,15 +454,15 @@ extension FleetStream {
         let entry = models[target].entries[index]
         verdict.record("entry[\(target)]@\(index)")
         let pair = siblings[target].entry(at: position(index))
-        if pair?.key.id != entry.key || pair?.value.id != entry.value {
+        if pair.key.id != entry.key || pair.value.id != entry.value {
             verdict.diverged([
-                "entry(at: \(index)) on sibling \(target): \(String(describing: pair)), model (\(entry.key), \(entry.value))"
+                "entry(at: \(index)) on sibling \(target): (\(pair.key.id), \(pair.value.id)), model (\(entry.key), \(entry.value))"
             ])
         }
         let value = siblings[target].value(at: position(index))
-        if value?.id != entry.value {
+        if value.id != entry.value {
             verdict.diverged([
-                "value(at: \(index)) on sibling \(target): \(String(describing: value?.id)), model \(entry.value)"
+                "value(at: \(index)) on sibling \(target): \(value.id), model \(entry.value)"
             ])
         }
     }

@@ -148,13 +148,13 @@
                 "__DictionaryOrdered.replace(at: Index::Index<__DictionaryEntry<K, V>>, with: __DictionaryEntry<K, V>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
                 expected: 0
             ) {
-                Benchmark.consume(unique.replace(at: first, with: __DictionaryEntry(key: unique.key(at: first) ?? 0, value: 3)))
+                Benchmark.consume(unique.replace(at: first, with: __DictionaryEntry(key: unique.key(at: first), value: 3)))
             }
             Self.record(
                 "__DictionaryOrdered.replace(at: Index::Index<__DictionaryEntry<K, V>>, with: __DictionaryEntry<K, V>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
                 expected: 0
             ) {
-                Benchmark.consume(shared.replace(at: first, with: __DictionaryEntry(key: shared.key(at: first) ?? 0, value: 3)))
+                Benchmark.consume(shared.replace(at: first, with: __DictionaryEntry(key: shared.key(at: first), value: 3)))
             }
             Self.record(
                 "__DictionaryOrdered.remove(at: Index::Index<__DictionaryEntry<K, V>>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
@@ -176,7 +176,7 @@
             ) {
                 let uniqueKey = unique.key(at: first)
                 unique.remove(in: first..<second)
-                Benchmark.consume(unique.insert(key: uniqueKey ?? 0, value: 1))
+                Benchmark.consume(unique.insert(key: uniqueKey, value: 1))
             }
             Self.record(
                 "__DictionaryOrdered.remove(in: Swift::Range<Index::Index<__DictionaryEntry<K, V>>>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
@@ -184,7 +184,7 @@
             ) {
                 let sharedKey = shared.key(at: first)
                 shared.remove(in: first..<second)
-                Benchmark.consume(shared.insert(key: sharedKey ?? 0, value: 1))
+                Benchmark.consume(shared.insert(key: sharedKey, value: 1))
             }
             Self.record(
                 "__DictionaryOrdered.sort(by: (borrowing __DictionaryEntry<K, V>, borrowing __DictionaryEntry<K, V>) -> Bool) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",

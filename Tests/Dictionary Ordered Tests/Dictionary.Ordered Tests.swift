@@ -197,8 +197,8 @@ extension `Dictionary.Ordered Tests` {
             let v1 = d.value(at: rank(1))
             #expect(v1 == 80)
             let e = d.entry(at: rank(0))
-            #expect(e?.key == 7)
-            #expect(e?.value == 70)
+            #expect(e.key == 7)
+            #expect(e.value == 70)
             let borrowed = d.peek(at: rank(1)) { $0 }
             #expect(borrowed == 80)
         }
@@ -222,17 +222,14 @@ extension `Dictionary.Ordered Tests` {
         }
 
         @Test(arguments: [3, UInt.max])
-        func `the direct column refuses a position past its last entry and stays as it was`(past: UInt) {
+        func `the direct column refuses an edit past its last entry and stays as it was`(past: UInt) {
             var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
-            for key in 7...9 { d.insert(key: key, value: key * 10) }
-            let key = d.key(at: rank(past))
-            let value = d.value(at: rank(past))
-            let entry = d.entry(at: rank(past))
-            let peeked = d.peek(at: rank(past)) { $0 }
+            for key in 7...10 { d.insert(key: key, value: key * 10) }
+            _ = d.remove(forKey: 10)
             let modified = d.modify(at: rank(past)) { $0 }
-            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 9, value: 0))?.value
+            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 10, value: 0))?.value
             let removed = d.remove(at: rank(past))?.key
-            #expect([key, value, entry?.key, peeked, modified, replaced, removed] == [nil, nil, nil, nil, nil, nil, nil])
+            #expect([modified, replaced, removed] == [nil, nil, nil])
             let swapped = [d.swap(at: rank(0), with: rank(past)), d.swap(at: rank(past), with: rank(0))]
             let moved = [d.move(at: rank(0), to: rank(past)), d.move(at: rank(past), to: rank(0))]
             #expect(swapped + moved == [false, false, false, false])
@@ -268,18 +265,15 @@ extension `Dictionary.Ordered Tests` {
         }
 
         @Test(arguments: [3, UInt.max])
-        func `the shared column refuses a position past its last entry and stays as it was`(past: UInt) {
+        func `the shared column refuses an edit past its last entry and stays as it was`(past: UInt) {
             var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
-            for key in 7...9 { d.insert(key: key, value: key * 10) }
+            for key in 7...10 { d.insert(key: key, value: key * 10) }
+            _ = d.remove(forKey: 10)
             let copy = d
-            let key = d.key(at: rank(past))
-            let value = d.value(at: rank(past))
-            let entry = d.entry(at: rank(past))
-            let peeked = d.peek(at: rank(past)) { $0 }
             let modified = d.modify(at: rank(past)) { $0 }
-            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 9, value: 0))?.value
+            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 10, value: 0))?.value
             let removed = d.remove(at: rank(past))?.key
-            #expect([key, value, entry?.key, peeked, modified, replaced, removed] == [nil, nil, nil, nil, nil, nil, nil])
+            #expect([modified, replaced, removed] == [nil, nil, nil])
             let swapped = [d.swap(at: rank(0), with: rank(past)), d.swap(at: rank(past), with: rank(0))]
             let moved = [d.move(at: rank(0), to: rank(past)), d.move(at: rank(past), to: rank(0))]
             #expect(swapped + moved == [false, false, false, false])
@@ -315,6 +309,54 @@ extension `Dictionary.Ordered Tests` {
             #expect(d.value(at: rank(0)) == 71)
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `a read at the count stops the process on the direct column`() async {
+            await #expect(processExitsWith: .failure) {
+                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.key(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.value(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.entry(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.peek(at: rank(1)) { $0 }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a read at the count stops the process on the shared column`() async {
+            await #expect(processExitsWith: .failure) {
+                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.key(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.value(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.entry(at: rank(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                d.insert(key: 7, value: 70)
+                _ = d.peek(at: rank(1)) { $0 }
+            }
+        }
+
         @Test
         func `the positional doors agree on the shared column`() {
             var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
@@ -328,8 +370,8 @@ extension `Dictionary.Ordered Tests` {
             let v0 = d.value(at: rank(0))
             #expect(v0 == 1)
             let e = d.entry(at: rank(1))
-            #expect(e?.key == 30)
-            #expect(e?.value == 3)
+            #expect(e.key == 30)
+            #expect(e.value == 3)
             let borrowed = d.peek(at: rank(0)) { $0 }
             #expect(borrowed == 1)
             var keys: [Int] = []

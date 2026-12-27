@@ -311,7 +311,7 @@ struct `__DictionaryOrdered Tests` {
             next += 1
         }
         #expect(made.capacity == capacity)
-        #expect(made.key(at: .zero)?.id == next - 1)
+        #expect(made.key(at: .zero).id == next - 1)
     }
 
     @Test

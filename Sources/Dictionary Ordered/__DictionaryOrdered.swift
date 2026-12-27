@@ -458,19 +458,19 @@ extension __DictionaryOrdered where S: ~Copyable {
     @inlinable
     public func key<K: Swift::Hashable, V: ~Copyable>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> K?
+    ) -> K
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init) else { return nil }
+        precondition(position < store.count.map(Ordinal.init))
         return store[position].key
     }
 
     @inlinable
     public func key<K: Swift::Hashable, V: ~Copyable>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> K?
+    ) -> K
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column -> K? in
-            guard position < column.count.map(Ordinal.init) else { return nil }
+        store.read { column in
+            precondition(position < column.count.map(Ordinal.init))
             return column[position].key
         }
     }
@@ -478,19 +478,19 @@ extension __DictionaryOrdered where S: ~Copyable {
     @inlinable
     public func value<K: Swift::Hashable & ~Copyable, V>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> V?
+    ) -> V
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init) else { return nil }
+        precondition(position < store.count.map(Ordinal.init))
         return store[position].value
     }
 
     @inlinable
     public func value<K: Swift::Hashable & ~Copyable, V>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> V?
+    ) -> V
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column -> V? in
-            guard position < column.count.map(Ordinal.init) else { return nil }
+        store.read { column in
+            precondition(position < column.count.map(Ordinal.init))
             return column[position].value
         }
     }
@@ -498,19 +498,19 @@ extension __DictionaryOrdered where S: ~Copyable {
     @inlinable
     public func entry<K: Swift::Hashable, V>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> (key: K, value: V)?
+    ) -> (key: K, value: V)
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init) else { return nil }
+        precondition(position < store.count.map(Ordinal.init))
         return (key: store[position].key, value: store[position].value)
     }
 
     @inlinable
     public func entry<K: Swift::Hashable, V>(
         at position: Index::Index<__DictionaryEntry<K, V>>
-    ) -> (key: K, value: V)?
+    ) -> (key: K, value: V)
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column -> (key: K, value: V)? in
-            guard position < column.count.map(Ordinal.init) else { return nil }
+        store.read { column in
+            precondition(position < column.count.map(Ordinal.init))
             return (key: column[position].key, value: column[position].value)
         }
     }
@@ -519,9 +519,9 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func peek<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         at position: Index::Index<__DictionaryEntry<K, V>>,
         _ body: (borrowing V) -> R
-    ) -> R?
+    ) -> R
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
-        guard position < store.count.map(Ordinal.init) else { return nil }
+        precondition(position < store.count.map(Ordinal.init))
         return body(store[position].value)
     }
 
@@ -529,10 +529,10 @@ extension __DictionaryOrdered where S: ~Copyable {
     public func peek<K: Swift::Hashable & ~Copyable, V: ~Copyable, R>(
         at position: Index::Index<__DictionaryEntry<K, V>>,
         _ body: (borrowing V) -> R
-    ) -> R?
+    ) -> R
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
-        store.read { column -> R? in
-            guard position < column.count.map(Ordinal.init) else { return nil }
+        store.read { column in
+            precondition(position < column.count.map(Ordinal.init))
             return body(column[position].value)
         }
     }
