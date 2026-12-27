@@ -1,5 +1,4 @@
 public import Buffer
-public import Cardinal
 public import Index
 public import Span
 public import Store
@@ -29,7 +28,7 @@ extension __DictionaryOrdered.Iterator {
     @inlinable
     public mutating func next() -> S.Element? {
         guard position < base.store.count.map(Ordinal.init) else { return nil }
-        defer { position += .one }
+        defer { position = position.successor.saturating() }
         return base.store.span[Int(bitPattern: position)]
     }
 }
