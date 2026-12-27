@@ -344,6 +344,46 @@ extension `Dictionary.Ordered Tests` {
     struct `Ordered CoW Tests` {
 
         @Test
+        func `an absent key is told from a held one on the shared column`() {
+            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            d.insert(key: 1, value: 10)
+            #expect(d.peek(forKey: 2) { $0 } == nil)
+            #expect(d.modify(forKey: 2) { $0 } == nil)
+            #expect(d.remove(forKey: 2) == nil)
+            #expect(d.peek(forKey: 1) { $0 } == 10)
+            #expect(d.count == 1)
+        }
+
+        @Test
+        func `a clone has its storage for itself before anything is written`() {
+            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            a.insert(key: 1, value: 10)
+            var copy = a.take()
+            let copyIsUnique = copy.isUnique
+            #expect(!copyIsUnique)
+            var clone = a.clone().take()
+            let cloneIsUnique = clone.isUnique
+            #expect(cloneIsUnique)
+            #expect(clone.count == a.count)
+        }
+
+        @Test
+        func `removeAll beside a copy keeps or releases the capacity`() {
+            var a = CoWOrdered<Int, Int>(minimumCapacity: 32)
+            a.insert(key: 1, value: 10)
+            let reserved = a.capacity
+            let b = a
+            a.removeAll()
+            #expect(a.isEmpty)
+            #expect(a.capacity >= reserved)
+            a = b
+            a.removeAll(capacity: .released)
+            #expect(a.isEmpty)
+            #expect(a.capacity < reserved)
+            #expect(b.count == 1)
+        }
+
+        @Test
         func `copies share until mutation; inserts detach through the box`() {
             var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
             a.insert(key: 1, value: 10)

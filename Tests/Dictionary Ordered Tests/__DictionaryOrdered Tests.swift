@@ -280,6 +280,28 @@ struct `__DictionaryOrdered Tests` {
     }
 
     @Test
+    func `shuffle gives another order of the same entries, the same for both columns`() {
+        var direct = Unique()
+        var shared = Shared()
+        for id in 0..<20 {
+            direct.insert(key: Key(id: id), value: -id)
+            shared.insert(key: Key(id: id), value: -id)
+        }
+        var first = Generator(random: Model.Random(seed: 0x5EED))
+        var second = first
+        direct.shuffle(using: &first)
+        shared.shuffle(using: &second)
+        var ids: [Int] = []
+        direct.forEach { key, value in
+            #expect(value == -key.id)
+            ids.append(key.id)
+        }
+        #expect(ids != Array(0..<20))
+        #expect(ids.sorted() == Array(0..<20))
+        #expect(shared.map(\.key.id) == ids)
+    }
+
+    @Test
     func `an insert in place keeps the capacity while some is left`() {
         var made = Unique(minimumCapacity: 16)
         let capacity = made.capacity

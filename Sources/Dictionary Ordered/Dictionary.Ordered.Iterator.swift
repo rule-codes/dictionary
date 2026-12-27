@@ -26,7 +26,8 @@ extension __DictionaryOrdered.Iterator {
     public mutating func next() -> S.Element? {
         let span = base.store.span
         guard position < span.count else { return nil }
-        defer { position += 1 }
-        return span[position]
+        let entry = span[position]
+        position += 1
+        return entry
     }
 }
