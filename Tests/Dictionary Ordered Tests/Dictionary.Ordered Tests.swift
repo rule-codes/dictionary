@@ -410,6 +410,22 @@ extension `Dictionary.Ordered Tests` {
         }
 
         @Test
+        func `a dictionary cleared by code for any key and value can still be copied and written`() {
+            func clear<K: Swift::Hashable & ~Copyable, V: ~Copyable>(_ d: inout __DictionaryOrdered<Buffer<EntryColumn<K, V>>.Shared>) {
+                d.removeAll()
+            }
+            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            a.insert(key: 1, value: 10)
+            let held = a
+            clear(&a)
+            let empty = a
+            a.insert(key: 2, value: 20)
+            #expect(held.contains(key: 1))
+            #expect(empty.isEmpty)
+            #expect(a.count == 1)
+        }
+
+        @Test
         func `removeAll beside a copy keeps or releases the capacity`() {
             var a = CoWOrdered<Int, Int>(minimumCapacity: 32)
             a.insert(key: 1, value: 10)

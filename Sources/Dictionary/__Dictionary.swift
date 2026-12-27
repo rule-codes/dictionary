@@ -383,13 +383,7 @@ extension __Dictionary where S: ~Copyable {
             >
         >.Shared
     {
-        let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
-            capacity == .kept ? store.capacity : .zero
-        self.store = .init(
-            Hash.Indexed<
-                Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear
-            >(minimumCapacity: minimum)
-        )
+        store.modify { column in column.removeAll(capacity: capacity) }
     }
 }
 
