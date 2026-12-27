@@ -55,7 +55,7 @@ extension `Dictionary.Ordered Tests` {
             _ = direct.remove(forKey: 9)
             _ = direct.remove(forKey: 0)
             direct.insert(key: 6, value: 99)
-            direct.modify(at: rank(0)) { $0 &+= 1 }
+            _ = direct.modify(at: rank(0)) { $0 &+= 1 }
             let violations = coherence(of: direct.take())
             #expect(violations.isEmpty, "\(violations)")
         }
@@ -67,7 +67,7 @@ private func coherence(of table: borrowing Hash.Indexed<Buffer<Storage<Memory.Al
 }
 
 extension `Dictionary.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Ordered Core Tests` {
 
         @Test
@@ -152,7 +152,7 @@ extension `Dictionary.Ordered Tests` {
 }
 
 extension `Dictionary.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Ordered Position Tests` {
 
         @Test
@@ -197,8 +197,8 @@ extension `Dictionary.Ordered Tests` {
             let v1 = d.value(at: rank(1))
             #expect(v1 == 80)
             let e = d.entry(at: rank(0))
-            #expect(e.key == 7)
-            #expect(e.value == 70)
+            #expect(e?.key == 7)
+            #expect(e?.value == 70)
             let borrowed = d.peek(at: rank(1)) { $0 }
             #expect(borrowed == 80)
         }
@@ -221,22 +221,98 @@ extension `Dictionary.Ordered Tests` {
             #expect(k == 7)
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a position at the count traps on the direct column`() async {
-            await #expect(processExitsWith: .failure) {
-                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
-                d.insert(key: 7, value: 70)
-                _ = d.value(at: rank(1))
-            }
+        @Test(arguments: [3, UInt.max])
+        func `the direct column refuses a position past its last entry and stays as it was`(past: UInt) {
+            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            for key in 7...9 { d.insert(key: key, value: key * 10) }
+            let key = d.key(at: rank(past))
+            let value = d.value(at: rank(past))
+            let entry = d.entry(at: rank(past))
+            let peeked = d.peek(at: rank(past)) { $0 }
+            let modified = d.modify(at: rank(past)) { $0 }
+            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 9, value: 0))?.value
+            let removed = d.remove(at: rank(past))?.key
+            #expect([key, value, entry?.key, peeked, modified, replaced, removed] == [nil, nil, nil, nil, nil, nil, nil])
+            let swapped = [d.swap(at: rank(0), with: rank(past)), d.swap(at: rank(past), with: rank(0))]
+            let moved = [d.move(at: rank(0), to: rank(past)), d.move(at: rank(past), to: rank(0))]
+            #expect(swapped + moved == [false, false, false, false])
+            var pairs: [[Int]] = []
+            d.forEach { pairs.append([$0, $1]) }
+            #expect(pairs == [[7, 70], [8, 80], [9, 90]])
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a position at the count traps on the shared column`() async {
-            await #expect(processExitsWith: .failure) {
-                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
-                d.insert(key: 7, value: 70)
-                _ = d.value(at: rank(1))
-            }
+        @Test
+        func `the direct column removes a range up to its end and refuses one that passes it`() {
+            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            for key in 7...9 { d.insert(key: key, value: key * 10) }
+            let refused = [d.remove(in: rank(1)..<rank(4)), d.remove(in: rank(4)..<rank(4))]
+            #expect(refused == [false, false])
+            #expect(d.count == 3)
+            let removed = d.remove(in: rank(1)..<rank(3))
+            #expect(removed)
+            #expect(d.count == 1)
+            #expect(d.key(at: rank(0)) == 7)
+        }
+
+        @Test
+        func `the direct column replaces only an entry of the same key`() {
+            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            d.insert(key: 7, value: 70)
+            d.insert(key: 8, value: 80)
+            let refused = d.replace(at: rank(0), with: __DictionaryEntry(key: 8, value: 0))?.value
+            #expect(refused == nil)
+            #expect(d.value(at: rank(0)) == 70)
+            let replaced = d.replace(at: rank(0), with: __DictionaryEntry(key: 7, value: 71))?.value
+            #expect(replaced == 70)
+            #expect(d.value(at: rank(0)) == 71)
+        }
+
+        @Test(arguments: [3, UInt.max])
+        func `the shared column refuses a position past its last entry and stays as it was`(past: UInt) {
+            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            for key in 7...9 { d.insert(key: key, value: key * 10) }
+            let copy = d
+            let key = d.key(at: rank(past))
+            let value = d.value(at: rank(past))
+            let entry = d.entry(at: rank(past))
+            let peeked = d.peek(at: rank(past)) { $0 }
+            let modified = d.modify(at: rank(past)) { $0 }
+            let replaced = d.replace(at: rank(past), with: __DictionaryEntry(key: 9, value: 0))?.value
+            let removed = d.remove(at: rank(past))?.key
+            #expect([key, value, entry?.key, peeked, modified, replaced, removed] == [nil, nil, nil, nil, nil, nil, nil])
+            let swapped = [d.swap(at: rank(0), with: rank(past)), d.swap(at: rank(past), with: rank(0))]
+            let moved = [d.move(at: rank(0), to: rank(past)), d.move(at: rank(past), to: rank(0))]
+            #expect(swapped + moved == [false, false, false, false])
+            var pairs: [[Int]] = []
+            d.forEach { pairs.append([$0, $1]) }
+            #expect(pairs == [[7, 70], [8, 80], [9, 90]])
+            #expect(copy.map(\.value) == [70, 80, 90])
+        }
+
+        @Test
+        func `the shared column removes a range up to its end and refuses one that passes it`() {
+            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            for key in 7...9 { d.insert(key: key, value: key * 10) }
+            let refused = [d.remove(in: rank(1)..<rank(4)), d.remove(in: rank(4)..<rank(4))]
+            #expect(refused == [false, false])
+            #expect(d.count == 3)
+            let removed = d.remove(in: rank(1)..<rank(3))
+            #expect(removed)
+            #expect(d.count == 1)
+            #expect(d.key(at: rank(0)) == 7)
+        }
+
+        @Test
+        func `the shared column replaces only an entry of the same key`() {
+            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            d.insert(key: 7, value: 70)
+            d.insert(key: 8, value: 80)
+            let refused = d.replace(at: rank(0), with: __DictionaryEntry(key: 8, value: 0))?.value
+            #expect(refused == nil)
+            #expect(d.value(at: rank(0)) == 70)
+            let replaced = d.replace(at: rank(0), with: __DictionaryEntry(key: 7, value: 71))?.value
+            #expect(replaced == 70)
+            #expect(d.value(at: rank(0)) == 71)
         }
 
         @Test
@@ -252,8 +328,8 @@ extension `Dictionary.Ordered Tests` {
             let v0 = d.value(at: rank(0))
             #expect(v0 == 1)
             let e = d.entry(at: rank(1))
-            #expect(e.key == 30)
-            #expect(e.value == 3)
+            #expect(e?.key == 30)
+            #expect(e?.value == 3)
             let borrowed = d.peek(at: rank(0)) { $0 }
             #expect(borrowed == 1)
             var keys: [Int] = []
@@ -264,7 +340,7 @@ extension `Dictionary.Ordered Tests` {
 }
 
 extension `Dictionary.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Ordered CoW Tests` {
 
         @Test
@@ -289,7 +365,7 @@ extension `Dictionary.Ordered Tests` {
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
-            a.modify(at: rank(0)) { $0 = 11 }
+            _ = a.modify(at: rank(0)) { $0 = 11 }
             let mine = a.value(at: rank(0))
             let theirs = b.value(at: rank(0))
             #expect(mine == 11)
@@ -360,17 +436,17 @@ extension `Dictionary.Ordered Tests` {
 }
 
 extension `Dictionary.Ordered Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Ordered Teardown Tests` {
 
         @Test
         func `move-only values flow through and tear down exactly once`() {
-            OrderedProbe.reset()
+            let destroyed = Destroyed()
             do {
                 var d = MoveOrdered<Int, OrderedItem>(minimumCapacity: 4)
-                d.insert(key: 1, value: OrderedItem(10))
-                d.insert(key: 2, value: OrderedItem(20))
-                if let displaced: OrderedItem = d.insert(key: 1, value: OrderedItem(11)) {
+                d.insert(key: 1, value: OrderedItem(10, destroyed))
+                d.insert(key: 2, value: OrderedItem(20, destroyed))
+                if let displaced: OrderedItem = d.insert(key: 1, value: OrderedItem(11, destroyed)) {
                     let id = displaced.id
                     #expect(id == 10)
                 } else {
@@ -387,40 +463,40 @@ extension `Dictionary.Ordered Tests` {
                     Issue.record("expected the removed value")
                 }
             }
-            let all = OrderedProbe.destroyedSorted
+            let all = destroyed.ids.sorted()
             #expect(all == [10, 11, 20])
         }
 
         @Test
         func `the boxed move-only lane tears down via the box drain`() {
-            OrderedProbe2.reset()
+            let destroyed = Destroyed()
             do {
                 var d = __DictionaryOrdered<
-                    Buffer<EntryColumn<Int, OrderedItem2>>.Shared
+                    Buffer<EntryColumn<Int, OrderedItem>>.Shared
                 >(minimumCapacity: 4)
-                d.insert(key: 7, value: OrderedItem2(70))
-                d.insert(key: 8, value: OrderedItem2(80))
+                d.insert(key: 7, value: OrderedItem(70, destroyed))
+                d.insert(key: 8, value: OrderedItem(80, destroyed))
                 let n = d.count
-                #expect(n == Index<__DictionaryEntry<Int, OrderedItem2>>.Count(2))
+                #expect(n == Index<__DictionaryEntry<Int, OrderedItem>>.Count(2))
             }
-            let all = OrderedProbe2.destroyedSorted
+            let all = destroyed.ids.sorted()
             #expect(all == [70, 80])
         }
 
         @Test
         func `removeAll of the boxed move-only lane tears down every value and keeps or releases the capacity`() {
-            OrderedProbe2.reset()
+            let destroyed = Destroyed()
             var d = __DictionaryOrdered<
-                Buffer<EntryColumn<Int, OrderedItem2>>.Shared
+                Buffer<EntryColumn<Int, OrderedItem>>.Shared
             >(minimumCapacity: 32)
             let reserved = d.capacity
-            d.insert(key: 7, value: OrderedItem2(70))
-            d.insert(key: 8, value: OrderedItem2(80))
+            d.insert(key: 7, value: OrderedItem(70, destroyed))
+            d.insert(key: 8, value: OrderedItem(80, destroyed))
             d.removeAll()
-            let destroyed = OrderedProbe2.destroyedSorted
+            let ids = destroyed.ids.sorted()
             let kept = d.capacity
             let isEmpty = d.isEmpty
-            #expect(destroyed == [70, 80])
+            #expect(ids == [70, 80])
             #expect(isEmpty)
             #expect(kept >= reserved)
             d.removeAll(capacity: .released)
@@ -432,36 +508,14 @@ extension `Dictionary.Ordered Tests` {
 
 private struct OrderedItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { OrderedProbe.recordDestroy(id) }
-}
+    let destroyed: Destroyed
 
-private enum OrderedProbe {
-}
+    init(_ id: Int, _ destroyed: Destroyed) {
+        self.id = id
+        self.destroyed = destroyed
+    }
 
-extension OrderedProbe {
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct OrderedItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { OrderedProbe2.recordDestroy(id) }
-}
-
-private enum OrderedProbe2 {
-}
-
-extension OrderedProbe2 {
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    deinit { destroyed.ids.append(id) }
 }
 
 extension `Dictionary.Ordered Tests` {

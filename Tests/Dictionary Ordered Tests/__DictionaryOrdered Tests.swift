@@ -80,12 +80,12 @@ extension UniqueStream {
             return held.insert(key: model[first].key, value: -1, at: slot(place)) == note
 
         case .remove:
-            return held.remove(at: slot(first)).key == model.remove(at: first).key
+            return held.remove(at: slot(first))?.key == model.remove(at: first).key
 
         case .removeRange:
             let bounds = min(first, place)..<max(first, place)
-            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
             model.removeSubrange(bounds)
+            return held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
 
         case .removeWhere:
             let remainder = generator.below(7)
@@ -93,12 +93,12 @@ extension UniqueStream {
             model.removeAll { $0.id % 7 == remainder }
 
         case .swap:
-            held.swap(at: slot(first), with: slot(second))
             model.swapAt(first, second)
+            return held.swap(at: slot(first), with: slot(second))
 
         case .move:
-            held.move(at: slot(first), to: slot(second))
             model.insert(model.remove(at: first), at: second)
+            return held.move(at: slot(first), to: slot(second))
 
         case .sort:
             held.sort { $0.key.id > $1.key.id }
@@ -122,7 +122,7 @@ extension UniqueStream {
             let note = model[first].note
             model[first].note += 1
             let entry = __DictionaryEntry(key: model[first].key, value: model[first].note)
-            return held.replace(at: slot(first), with: entry).value == note
+            return held.replace(at: slot(first), with: entry)?.value == note
         }
         return true
     }
@@ -179,12 +179,12 @@ extension SharedStream {
             return held.insert(key: model[first].key, value: -1, at: slot(place)) == note
 
         case .remove:
-            return held.remove(at: slot(first)).key == model.remove(at: first).key
+            return held.remove(at: slot(first))?.key == model.remove(at: first).key
 
         case .removeRange:
             let bounds = min(first, place)..<max(first, place)
-            held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
             model.removeSubrange(bounds)
+            return held.remove(in: slot(bounds.lowerBound)..<slot(bounds.upperBound))
 
         case .removeWhere:
             let remainder = generator.below(7)
@@ -192,12 +192,12 @@ extension SharedStream {
             model.removeAll { $0.id % 7 == remainder }
 
         case .swap:
-            held.swap(at: slot(first), with: slot(second))
             model.swapAt(first, second)
+            return held.swap(at: slot(first), with: slot(second))
 
         case .move:
-            held.move(at: slot(first), to: slot(second))
             model.insert(model.remove(at: first), at: second)
+            return held.move(at: slot(first), to: slot(second))
 
         case .sort:
             held.sort { $0.key.id > $1.key.id }
@@ -221,7 +221,7 @@ extension SharedStream {
             let note = model[first].note
             model[first].note += 1
             let entry = __DictionaryEntry(key: model[first].key, value: model[first].note)
-            return held.replace(at: slot(first), with: entry).value == note
+            return held.replace(at: slot(first), with: entry)?.value == note
         }
         return true
     }
@@ -289,7 +289,7 @@ struct `__DictionaryOrdered Tests` {
             next += 1
         }
         #expect(made.capacity == capacity)
-        #expect(made.key(at: .zero).id == next - 1)
+        #expect(made.key(at: .zero)?.id == next - 1)
     }
 
     @Test

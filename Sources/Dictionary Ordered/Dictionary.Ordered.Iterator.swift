@@ -1,8 +1,6 @@
 public import Buffer
-public import Index
 public import Span
 public import Store
-public import Tagged
 
 extension __DictionaryOrdered
 where S: Copyable & Store.`Protocol` & Buffer.`Protocol` & Span.`Protocol`, S.Element: Copyable {
@@ -13,12 +11,11 @@ where S: Copyable & Store.`Protocol` & Buffer.`Protocol` & Span.`Protocol`, S.El
         let base: __DictionaryOrdered<S>
 
         @usableFromInline
-        var position: Index::Index<S.Element>
+        var position = 0
 
         @inlinable
         init(base: __DictionaryOrdered<S>) {
             self.base = base
-            self.position = .zero
         }
     }
 }
@@ -27,8 +24,9 @@ extension __DictionaryOrdered.Iterator {
 
     @inlinable
     public mutating func next() -> S.Element? {
-        guard position < base.store.count.map(Ordinal.init) else { return nil }
-        defer { position = position.successor.saturating() }
-        return base.store.span[Int(bitPattern: position)]
+        let span = base.store.span
+        guard position < span.count else { return nil }
+        defer { position += 1 }
+        return span[position]
     }
 }

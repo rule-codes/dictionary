@@ -65,7 +65,7 @@ private func coherence(of table: borrowing Hash.Indexed<Buffer<HeapStorage<__Dic
 }
 
 extension `Dictionary Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Dictionary Core Tests` {
 
         @Test
@@ -150,7 +150,7 @@ extension `Dictionary Tests` {
 }
 
 extension `Dictionary Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Dictionary Co W Tests` {
 
         @Test
@@ -215,17 +215,17 @@ extension `Dictionary Tests` {
 }
 
 extension `Dictionary Tests` {
-    @Suite(.serialized)
+    @Suite
     struct `Dictionary Teardown Tests` {
 
         @Test
         func `move-only values flow through and tear down exactly once`() {
-            DictProbe.reset()
+            let destroyed = Destroyed()
             do {
                 var d = MoveDictionary<Int, DictItem>(minimumCapacity: 4)
-                d.insert(key: 1, value: DictItem(10))
-                d.insert(key: 2, value: DictItem(20))
-                if let displaced: DictItem = d.insert(key: 1, value: DictItem(11)) {
+                d.insert(key: 1, value: DictItem(10, destroyed))
+                d.insert(key: 2, value: DictItem(20, destroyed))
+                if let displaced: DictItem = d.insert(key: 1, value: DictItem(11, destroyed)) {
                     let id = displaced.id
                     #expect(id == 10)
                 } else {
@@ -238,40 +238,40 @@ extension `Dictionary Tests` {
                     Issue.record("expected the removed value")
                 }
             }
-            let all = DictProbe.destroyedSorted
+            let all = destroyed.ids.sorted()
             #expect(all == [10, 11, 20])
         }
 
         @Test
         func `the boxed move-only lane tears down via the box drain`() {
-            DictProbe2.reset()
+            let destroyed = Destroyed()
             do {
                 var d = __Dictionary<
-                    Buffer<EntryColumn<Int, DictItem2>>.Shared
+                    Buffer<EntryColumn<Int, DictItem>>.Shared
                 >(minimumCapacity: 4)
-                d.insert(key: 7, value: DictItem2(70))
-                d.insert(key: 8, value: DictItem2(80))
+                d.insert(key: 7, value: DictItem(70, destroyed))
+                d.insert(key: 8, value: DictItem(80, destroyed))
                 let n = d.count
-                #expect(n == Index<__DictionaryEntry<Int, DictItem2>>.Count(2))
+                #expect(n == Index<__DictionaryEntry<Int, DictItem>>.Count(2))
             }
-            let all = DictProbe2.destroyedSorted
+            let all = destroyed.ids.sorted()
             #expect(all == [70, 80])
         }
 
         @Test
         func `removeAll of the boxed move-only lane tears down every value and keeps or releases the capacity`() {
-            DictProbe2.reset()
+            let destroyed = Destroyed()
             var d = __Dictionary<
-                Buffer<EntryColumn<Int, DictItem2>>.Shared
+                Buffer<EntryColumn<Int, DictItem>>.Shared
             >(minimumCapacity: 32)
             let reserved = d.capacity
-            d.insert(key: 7, value: DictItem2(70))
-            d.insert(key: 8, value: DictItem2(80))
+            d.insert(key: 7, value: DictItem(70, destroyed))
+            d.insert(key: 8, value: DictItem(80, destroyed))
             d.removeAll()
-            let destroyed = DictProbe2.destroyedSorted
+            let ids = destroyed.ids.sorted()
             let kept = d.capacity
             let isEmpty = d.isEmpty
-            #expect(destroyed == [70, 80])
+            #expect(ids == [70, 80])
             #expect(isEmpty)
             #expect(kept >= reserved)
             d.removeAll(capacity: .released)
@@ -283,34 +283,14 @@ extension `Dictionary Tests` {
 
 private struct DictItem: ~Copyable {
     let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { DictProbe.recordDestroy(id) }
-}
+    let destroyed: Destroyed
 
-private enum DictProbe {}
+    init(_ id: Int, _ destroyed: Destroyed) {
+        self.id = id
+        self.destroyed = destroyed
+    }
 
-extension DictProbe {
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
-}
-
-private struct DictItem2: ~Copyable {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { DictProbe2.recordDestroy(id) }
-}
-
-private enum DictProbe2 {}
-
-extension DictProbe2 {
-    // WHY: a test probe that records each deinit; only the tests of the `.serialized` suites in this file write it.
-    nonisolated(unsafe) static var _destroyed: [Int] = []
-    static func reset() { unsafe _destroyed = [] }
-    static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    deinit { destroyed.ids.append(id) }
 }
 
 extension `Dictionary Tests` {
