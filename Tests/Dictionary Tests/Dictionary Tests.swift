@@ -35,7 +35,7 @@ extension `Dictionary Tests` {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
                     Buffer<EntryColumn<Int, Int>>.Shared(
-                        EntryColumn<Int, Int>(minimumCapacity: Index<__DictionaryEntry<Int, Int>>.Count(4))
+                        EntryColumn<Int, Int>(minimumCapacity: .init(clamping: Index<__DictionaryEntry<Int, Int>>.Count(4)))
                     )
                 },
                 element: { __DictionaryEntry(key: $0, value: $0) }
@@ -45,7 +45,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `coherence holds through the dictionary surface`() {
-            var direct = MoveDictionary<Int, Int>(minimumCapacity: 4)
+            var direct = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             var i = 0
             while i < 16 {
                 direct.insert(key: i &* 3, value: i)
@@ -70,7 +70,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `insert, displaced hand-back, contains, remove, counts`() {
-            var d = MoveDictionary<Int, Int>(minimumCapacity: 4)
+            var d = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             let isEmpty = d.isEmpty
             #expect(isEmpty)
             let fresh = d.insert(key: 10, value: 100)
@@ -93,7 +93,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `peek reads; modify mutates in place behind the stable key`() {
-            var d = MoveDictionary<Int, Int>(minimumCapacity: 4)
+            var d = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             let read = d.peek(forKey: 1) { $0 }
             #expect(read == 10)
@@ -113,7 +113,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `iteration is insertion-ordered across growth, removal, and replacement`() {
-            var d = MoveDictionary<Int, Int>(minimumCapacity: 2)
+            var d = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 2))
             var i = 0
             while i < 12 {
                 d.insert(key: i, value: i &* 10)
@@ -130,7 +130,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `removeAll empties; reuse works; direct clone detaches`() {
-            var d = MoveDictionary<Int, Int>(minimumCapacity: 4)
+            var d = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             d.insert(key: 2, value: 20)
             var c = d.clone()
@@ -155,7 +155,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `an absent key is told from a held one on the shared column`() {
-            var d = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var d = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             #expect(d.peek(forKey: 2) { $0 } == nil)
             #expect(d.modify(forKey: 2) { $0 } == nil)
@@ -166,7 +166,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `a clone has its storage for itself before anything is written`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             var copy = a.take()
             let copyIsUnique = copy.isUnique
@@ -182,7 +182,7 @@ extension `Dictionary Tests` {
             func clear<K: Swift::Hashable & ~Copyable, V: ~Copyable>(_ d: inout __Dictionary<Buffer<EntryColumn<K, V>>.Shared>) {
                 d.removeAll()
             }
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let held = a
             clear(&a)
@@ -195,7 +195,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `removeAll beside a copy keeps or releases the capacity`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 32)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 32))
             a.insert(key: 1, value: 10)
             let reserved = a.capacity
             let b = a
@@ -211,7 +211,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `copies share until mutation; inserts detach through the box`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let b = a
             a.insert(key: 2, value: 20)
@@ -227,7 +227,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `value mutation detaches; the sibling keeps its value`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let b = a
             _ = a.modify(forKey: 1) { $0 = 11 }
@@ -239,7 +239,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `removal detaches; the sibling keeps the entry; generic clone detaches`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
@@ -258,7 +258,7 @@ extension `Dictionary Tests` {
 
         @Test
         func `removeAll detaches to a fresh box; the sibling is untouched`() {
-            var a = CoWDictionary<Int, Int>(minimumCapacity: 4)
+            var a = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let b = a
             a.removeAll()
@@ -278,7 +278,7 @@ extension `Dictionary Tests` {
         func `move-only values flow through and tear down exactly once`() {
             let destroyed = Destroyed()
             do {
-                var d = MoveDictionary<Int, DictItem>(minimumCapacity: 4)
+                var d = MoveDictionary<Int, DictItem>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 1, value: DictItem(10, destroyed))
                 d.insert(key: 2, value: DictItem(20, destroyed))
                 if let displaced: DictItem = d.insert(key: 1, value: DictItem(11, destroyed)) {
@@ -304,7 +304,7 @@ extension `Dictionary Tests` {
             do {
                 var d = __Dictionary<
                     Buffer<EntryColumn<Int, DictItem>>.Shared
-                >(minimumCapacity: 4)
+                >(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: DictItem(70, destroyed))
                 d.insert(key: 8, value: DictItem(80, destroyed))
                 let n = d.count
@@ -319,7 +319,7 @@ extension `Dictionary Tests` {
             let destroyed = Destroyed()
             var d = __Dictionary<
                 Buffer<EntryColumn<Int, DictItem>>.Shared
-            >(minimumCapacity: 32)
+            >(minimumCapacity: .init(clamping: 32))
             let reserved = d.capacity
             d.insert(key: 7, value: DictItem(70, destroyed))
             d.insert(key: 8, value: DictItem(80, destroyed))
@@ -355,9 +355,9 @@ extension `Dictionary Tests` {
 
         @Test
         func `sendable composes through both columns`() {
-            let a = MoveDictionary<Int, Int>(minimumCapacity: 1)
+            let a = MoveDictionary<Int, Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(a)
-            let b = CoWDictionary<Int, Int>(minimumCapacity: 1)
+            let b = CoWDictionary<Int, Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(b)
             #expect(Bool(true))
         }

@@ -41,7 +41,7 @@ extension `Dictionary.Ordered Tests` {
             let violations = Seam.Ledger.violations(
                 makeEmpty: {
                     Buffer<EntryColumn<Int, Int>>.Shared(
-                        EntryColumn<Int, Int>(minimumCapacity: Index<__DictionaryEntry<Int, Int>>.Count(4))
+                        EntryColumn<Int, Int>(minimumCapacity: .init(clamping: Index<__DictionaryEntry<Int, Int>>.Count(4)))
                     )
                 },
                 element: { __DictionaryEntry(key: $0, value: $0) }
@@ -51,7 +51,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `coherence holds through the ordered surface`() {
-            var direct = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var direct = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             var i = 0
             while i < 16 {
                 direct.insert(key: i &* 3, value: i)
@@ -77,7 +77,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `insert, displaced hand-back, contains, remove, counts`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             let isEmpty = d.isEmpty
             #expect(isEmpty)
             let fresh = d.insert(key: 10, value: 100)
@@ -100,7 +100,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `peek reads; modify mutates in place behind the stable key`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             let read = d.peek(forKey: 1) { $0 }
             #expect(read == 10)
@@ -120,7 +120,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `iteration is insertion-ordered across growth, removal, and replacement`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 2)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 2))
             var i = 0
             while i < 12 {
                 d.insert(key: i, value: i &* 10)
@@ -137,7 +137,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `removeAll empties; reuse works; direct clone detaches`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             d.insert(key: 2, value: 20)
             var c = d.clone()
@@ -162,7 +162,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `index(forKey:) is the rank; misses are nil`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 10, value: 1)
             d.insert(key: 20, value: 2)
             d.insert(key: 30, value: 3)
@@ -176,7 +176,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `updates keep rank; removal shifts later ranks down; reinsertion appends`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 10, value: 1)
             d.insert(key: 20, value: 2)
             d.insert(key: 30, value: 3)
@@ -194,7 +194,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `key(at:), value(at:), entry(at:) read the rank; peek(at:) borrows`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
             let k0 = d.key(at: rank(0))
@@ -210,7 +210,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `modify(at:) mutates the value; the key keeps its rank`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
             let was = d.modify(at: rank(0)) { value -> Int in
@@ -228,7 +228,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test(arguments: [3, UInt.max])
         func `the direct column refuses an edit past its last entry and stays as it was`(past: UInt) {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             for key in 7...10 { d.insert(key: key, value: key * 10) }
             _ = d.remove(forKey: 10)
             let modified = d.modify(at: rank(past)) { $0 }
@@ -245,7 +245,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `the direct column removes a range up to its end and refuses one that passes it`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             for key in 7...9 { d.insert(key: key, value: key * 10) }
             let refused = [d.remove(in: rank(1)..<rank(4)), d.remove(in: rank(4)..<rank(4))]
             #expect(refused == [false, false])
@@ -258,7 +258,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `the direct column replaces only an entry of the same key`() {
-            var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+            var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
             let refused = d.replace(at: rank(0), with: __DictionaryEntry(key: 8, value: 0))?.value
@@ -271,7 +271,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test(arguments: [3, UInt.max])
         func `the shared column refuses an edit past its last entry and stays as it was`(past: UInt) {
-            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             for key in 7...10 { d.insert(key: key, value: key * 10) }
             _ = d.remove(forKey: 10)
             let copy = d
@@ -292,7 +292,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `the shared column removes a range up to its end and refuses one that passes it`() {
-            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             for key in 7...9 { d.insert(key: key, value: key * 10) }
             let refused = [d.remove(in: rank(1)..<rank(4)), d.remove(in: rank(4)..<rank(4))]
             #expect(refused == [false, false])
@@ -305,7 +305,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `the shared column replaces only an entry of the same key`() {
-            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 7, value: 70)
             d.insert(key: 8, value: 80)
             let refused = d.replace(at: rank(0), with: __DictionaryEntry(key: 8, value: 0))?.value
@@ -319,22 +319,22 @@ extension `Dictionary.Ordered Tests` {
         @Test(.timeLimit(.minutes(1)))
         func `a read at the count stops the process on the direct column`() async {
             await #expect(processExitsWith: .failure) {
-                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.key(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.value(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.entry(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = MoveOrdered<Int, Int>(minimumCapacity: 4)
+                var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.peek(at: rank(1)) { $0 }
             }
@@ -343,22 +343,22 @@ extension `Dictionary.Ordered Tests` {
         @Test(.timeLimit(.minutes(1)))
         func `a read at the count stops the process on the shared column`() async {
             await #expect(processExitsWith: .failure) {
-                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.key(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.value(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.entry(at: rank(1))
             }
             await #expect(processExitsWith: .failure) {
-                var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+                var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: 70)
                 _ = d.peek(at: rank(1)) { $0 }
             }
@@ -366,7 +366,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `the positional doors agree on the shared column`() {
-            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 10, value: 1)
             d.insert(key: 20, value: 2)
             d.insert(key: 30, value: 3)
@@ -394,7 +394,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `an absent key is told from a held one on the shared column`() {
-            var d = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             d.insert(key: 1, value: 10)
             #expect(d.peek(forKey: 2) { $0 } == nil)
             #expect(d.modify(forKey: 2) { $0 } == nil)
@@ -405,7 +405,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `a clone has its storage for itself before anything is written`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             var copy = a.take()
             let copyIsUnique = copy.isUnique
@@ -421,7 +421,7 @@ extension `Dictionary.Ordered Tests` {
             func clear<K: Swift::Hashable & ~Copyable, V: ~Copyable>(_ d: inout __DictionaryOrdered<Buffer<EntryColumn<K, V>>.Shared>) {
                 d.removeAll()
             }
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let held = a
             clear(&a)
@@ -434,7 +434,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `removeAll beside a copy keeps or releases the capacity`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 32)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 32))
             a.insert(key: 1, value: 10)
             let reserved = a.capacity
             let b = a
@@ -450,7 +450,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `copies share until mutation; inserts detach through the box`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let b = a
             a.insert(key: 2, value: 20)
@@ -466,7 +466,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `positional value mutation detaches; the sibling keeps its value and order`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
@@ -486,7 +486,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `removal detaches; the sibling keeps the entry; generic clone detaches`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             a.insert(key: 2, value: 20)
             let b = a
@@ -507,7 +507,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `removeAll detaches to a fresh box; the sibling is untouched`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.insert(key: 1, value: 10)
             let b = a
             a.removeAll()
@@ -519,7 +519,7 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `set and the keyed subscript read, replace, and remove; the subscript setter detaches`() {
-            var a = CoWOrdered<Int, Int>(minimumCapacity: 4)
+            var a = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
             a.set(1, 10)
             a.set(2, 20)
             a[1] = 11
@@ -548,7 +548,7 @@ extension `Dictionary.Ordered Tests` {
         func `move-only values flow through and tear down exactly once`() {
             let destroyed = Destroyed()
             do {
-                var d = MoveOrdered<Int, OrderedItem>(minimumCapacity: 4)
+                var d = MoveOrdered<Int, OrderedItem>(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 1, value: OrderedItem(10, destroyed))
                 d.insert(key: 2, value: OrderedItem(20, destroyed))
                 if let displaced: OrderedItem = d.insert(key: 1, value: OrderedItem(11, destroyed)) {
@@ -578,7 +578,7 @@ extension `Dictionary.Ordered Tests` {
             do {
                 var d = __DictionaryOrdered<
                     Buffer<EntryColumn<Int, OrderedItem>>.Shared
-                >(minimumCapacity: 4)
+                >(minimumCapacity: .init(clamping: 4))
                 d.insert(key: 7, value: OrderedItem(70, destroyed))
                 d.insert(key: 8, value: OrderedItem(80, destroyed))
                 let n = d.count
@@ -593,7 +593,7 @@ extension `Dictionary.Ordered Tests` {
             let destroyed = Destroyed()
             var d = __DictionaryOrdered<
                 Buffer<EntryColumn<Int, OrderedItem>>.Shared
-            >(minimumCapacity: 32)
+            >(minimumCapacity: .init(clamping: 32))
             let reserved = d.capacity
             d.insert(key: 7, value: OrderedItem(70, destroyed))
             d.insert(key: 8, value: OrderedItem(80, destroyed))
@@ -629,9 +629,9 @@ extension `Dictionary.Ordered Tests` {
 
         @Test
         func `sendable composes through both columns`() {
-            let a = MoveOrdered<Int, Int>(minimumCapacity: 1)
+            let a = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(a)
-            let b = CoWOrdered<Int, Int>(minimumCapacity: 1)
+            let b = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 1))
             requireSendable(b)
             #expect(Bool(true))
         }

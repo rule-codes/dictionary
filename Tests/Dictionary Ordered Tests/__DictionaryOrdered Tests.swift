@@ -303,7 +303,7 @@ struct `__DictionaryOrdered Tests` {
 
     @Test
     func `an insert in place keeps the capacity while some is left`() {
-        var made = Unique(minimumCapacity: 16)
+        var made = Unique(minimumCapacity: .init(clamping: 16))
         let capacity = made.capacity
         var next = 0
         while made.count < capacity {

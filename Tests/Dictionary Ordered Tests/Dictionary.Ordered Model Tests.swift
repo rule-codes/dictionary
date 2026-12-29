@@ -100,7 +100,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.dictionary = MoveOrdered<Key, Model.Element.Tracked>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(Cardinal(rng.below(17)))
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(Cardinal(rng.below(17))))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -357,7 +357,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWOrdered<Key, Value>(
-                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(Cardinal(rng.below(9)))
+                minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(Cardinal(rng.below(9))))
             )
         ]
         self.models = [Reference()]
@@ -620,7 +620,7 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.Unit {
     func `the order contract: update keeps rank, removal shifts, reinsertion appends`() {
         let census = Model.Census()
         var dictionary = CoWOrdered<Key, Value>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(8))
         )
         for id in 0..<5 {
             dictionary.insert(
@@ -649,7 +649,7 @@ extension `Dictionary.Ordered Model Tests`.`Dictionary.Ordered Model`.`Edge Case
     func `forking after removeAll keeps both siblings independently mutable`() {
         let census = Model.Census()
         var first = CoWOrdered<Key, Value>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(4))
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         first.removeAll()

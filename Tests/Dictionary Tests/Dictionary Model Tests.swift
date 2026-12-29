@@ -127,7 +127,7 @@ private struct DirectStream: ~Copyable {
     init(seed: UInt64, census: Model.Census) {
         var rng = Model.Random(seed: seed)
         self.dictionary = MoveDictionary<Key, Model.Element.Tracked>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(Cardinal(rng.below(17)))
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Model.Element.Tracked>>.Count(Cardinal(rng.below(17))))
         )
         self.rng = rng
         self.verdict = Model.Verdict(seed: seed)
@@ -373,7 +373,7 @@ private struct FleetStream {
         var rng = Model.Random(seed: seed)
         self.siblings = [
             CoWDictionary<Key, Value>(
-                minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(Cardinal(rng.below(9)))
+                minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(Cardinal(rng.below(9))))
             )
         ]
         self.models = [Reference()]
@@ -629,7 +629,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.Unit {
         let census = Model.Census()
         do {
             var dictionary = MoveDictionary<TrackedKey, Int>(
-                minimumCapacity: Index<__DictionaryEntry<TrackedKey, Int>>.Count(4)
+                minimumCapacity: .init(clamping: Index<__DictionaryEntry<TrackedKey, Int>>.Count(4))
             )
             dictionary.insert(
                 key: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(UInt(7)), group: 1, census: census)),
@@ -659,7 +659,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `upsert preserves insertion order across the whole walk`() {
         let census = Model.Census()
         var dictionary = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(8)
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(8))
         )
         for id in 0..<5 {
             dictionary.insert(
@@ -682,7 +682,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `forking after removeAll keeps both siblings independently mutable`() {
         let census = Model.Census()
         var first = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(4))
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         first.removeAll()
@@ -702,7 +702,7 @@ extension `Dictionary Model Tests`.`Dictionary Model`.`Edge Case` {
     func `mutating one sibling's value leaves the other's value intact`() {
         let census = Model.Census()
         var first = CoWDictionary<Key, Value>(
-            minimumCapacity: Index<__DictionaryEntry<Key, Value>>.Count(4)
+            minimumCapacity: .init(clamping: Index<__DictionaryEntry<Key, Value>>.Count(4))
         )
         first.insert(key: Key(id: 1, group: 0), value: Value(id: 10, census: census))
         var second = first

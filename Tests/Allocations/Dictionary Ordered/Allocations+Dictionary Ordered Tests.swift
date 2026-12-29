@@ -38,8 +38,8 @@
             let sixteen = Index<__DictionaryEntry<Int, Int>>.Count(16)
             let first = Index<__DictionaryEntry<Int, Int>>(Ordinal(0))
             let second = Index<__DictionaryEntry<Int, Int>>(Ordinal(1))
-            var unique = Unique(minimumCapacity: sixteen)
-            var shared = Shared(minimumCapacity: sixteen)
+            var unique = Unique(minimumCapacity: .init(clamping: sixteen))
+            var shared = Shared(minimumCapacity: .init(clamping: sixteen))
             for key in 1...4 {
                 unique.insert(key: key, value: key)
                 shared.insert(key: key, value: key)
@@ -50,14 +50,14 @@
                 "__DictionaryOrdered.init(minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal>) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
                 expected: 4
             ) {
-                Benchmark.consume(Unique(minimumCapacity: sixteen).count)
+                Benchmark.consume(Unique(minimumCapacity: .init(clamping: sixteen)).count)
             }
             // CEILING: the four of the column, and the box that shares it.
             Self.record(
                 "__DictionaryOrdered.init(minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal>) where K: Hashable, S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared",
                 expected: 5
             ) {
-                Benchmark.consume(Shared(minimumCapacity: sixteen).count)
+                Benchmark.consume(Shared(minimumCapacity: .init(clamping: sixteen)).count)
             }
             Self.record(
                 "__DictionaryOrdered.insert(key: K, value: V) where K: Hashable, S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>",
@@ -393,7 +393,7 @@
                 Benchmark.consume(shared.clone().count)
             }
             Self.record("__DictionaryOrdered.take()", expected: 4) {
-                Benchmark.consume(Unique(minimumCapacity: sixteen).take().count)
+                Benchmark.consume(Unique(minimumCapacity: .init(clamping: sixteen)).take().count)
             }
         }
     }

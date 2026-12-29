@@ -55,7 +55,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public init<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal> = .zero
+        minimumCapacity: Hash.Table<__DictionaryEntry<K, V>>.Capacity = .init(clamping: .zero)
     )
     where S == Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear> {
         self.init(store: S(minimumCapacity: minimumCapacity))
@@ -63,7 +63,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public init<K: Swift::Hashable, V>(
-        minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal> = .zero
+        minimumCapacity: Hash.Table<__DictionaryEntry<K, V>>.Capacity = .init(clamping: .zero)
     )
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         self.init(
@@ -75,7 +75,7 @@ extension __DictionaryOrdered where S: ~Copyable {
 
     @inlinable
     public init<K: Swift::Hashable & ~Copyable, V: ~Copyable>(
-        minimumCapacity: Tagged<__DictionaryEntry<K, V>, Cardinal> = .zero
+        minimumCapacity: Hash.Table<__DictionaryEntry<K, V>>.Capacity = .init(clamping: .zero)
     )
     where S == Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>>.Shared {
         self.init(
@@ -351,7 +351,7 @@ extension __DictionaryOrdered where S: ~Copyable {
         let minimum: Tagged<__DictionaryEntry<K, V>, Cardinal> =
             capacity == .kept ? store.capacity : .zero
         self.store = .init(
-            Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>(minimumCapacity: minimum)
+            Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<K, V>>>.Linear>(minimumCapacity: .init(clamping: minimum))
         )
     }
 
