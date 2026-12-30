@@ -5,6 +5,8 @@ import Index
 import Tagged
 import Testing
 
+private typealias MoveOrdered<K: Swift::Hashable & ~Copyable, V: ~Copyable> = Dictionary<K, V>.Ordered
+
 @Suite
 struct `Dictionary.Ordered Capacity Tests` {
 
@@ -12,8 +14,7 @@ struct `Dictionary.Ordered Capacity Tests` {
     func `a capacity past the address space is refused before a dictionary is made`() {
         #expect(throws: (any Swift.Error).self) {
             _ =
-                Dictionary<Int, Int>
-                .Ordered(minimumCapacity: try .init(Index<__DictionaryEntry<Int, Int>>.Count(UInt(Int.max))))
+                MoveOrdered<Int, Int>(minimumCapacity: try .init(Index<__DictionaryEntry<Int, Int>>.Count(UInt(Int.max))))
                 .count
         }
     }
