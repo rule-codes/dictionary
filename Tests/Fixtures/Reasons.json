@@ -1,58 +1,58 @@
 [
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift key call",
-    "digest": "ab0b24e55d813055-b64f778f1f22d778",
+    "digest": "92351c17f84c569e-1042636bd1f46bb1",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. key(at:) is called once per entry; with nil for a position past the end, a read of the direct column went from 0.64 to 0.94 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the direct column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift key call",
-    "digest": "350785888c0b321f-0412f231bcb7bcbf",
+    "digest": "56ac76178d87050f-634a4d4b2fd26c21",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. key(at:) is called once per entry; with nil for a position past the end, a read of the shared column went from 0.64 to 0.79 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the shared column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift value call",
-    "digest": "cda4603cfb1d61f3-74f7517b17f516e8",
+    "digest": "24f995ec21de37d1-e9832827711ab227",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. value(at:) is called once per entry; with nil for a position past the end, a read of the direct column went from 0.64 to 0.94 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the direct column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift value call",
-    "digest": "572d9131150bbc87-03ad1fdcb36fe357",
+    "digest": "2b9343412a49f052-fc6c37ad63a9fbd7",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. value(at:) is called once per entry; with nil for a position past the end, a read of the shared column went from 0.64 to 0.79 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the shared column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift entry call",
-    "digest": "847beed19eef32a6-eb7f8395722d725d",
+    "digest": "07836b050be3c9d8-79a4687c292f588e",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. entry(at:) is called once per entry; with nil for a position past the end, a read of the direct column went from 0.64 to 0.94 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the direct column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift entry call",
-    "digest": "7330f89e55480646-744f2d628bdcd204",
+    "digest": "75907f3f6d774ddb-6e889afa079df938",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. entry(at:) is called once per entry; with nil for a position past the end, a read of the shared column went from 0.64 to 0.79 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the shared column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift peek call",
-    "digest": "e3dee4ff931295c3-74f7517b17f516e8",
+    "digest": "044591da2111c7e7-e9832827711ab227",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. peek(at:) is called once per entry; with nil for a position past the end, a read of the direct column went from 0.64 to 0.94 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the direct column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   },
   {
     "place": "Sources/Dictionary Ordered/__DictionaryOrdered.swift peek call",
-    "digest": "d3c790f252b10b1d-03ad1fdcb36fe357",
+    "digest": "c0161464c377001b-fc6c37ad63a9fbd7",
     "claim": "precondition",
     "reason": "The repair was measured and refused as slower. peek(at:) is called once per entry; with nil for a position past the end, a read of the shared column went from 0.64 to 0.79 ns in the fastest of three forms (release build, five runs of each, no overlap). The position must be below count, as for Array. The exit test 'a read at the count stops the process on the shared column' holds the boundary.",
-    "writer": 9913
+    "writer": 11703
   }
 ]
