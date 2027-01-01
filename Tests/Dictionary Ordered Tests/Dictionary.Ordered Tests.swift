@@ -9,6 +9,7 @@ import Hash_Table_Test_Support
 import Index
 import Memory
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Storage
 import Tagged
 import Testing
@@ -316,7 +317,7 @@ extension `Dictionary.Ordered Tests` {
             #expect(d.value(at: rank(0)) == 71)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read at the count stops the process on the direct column`() async {
             await #expect(processExitsWith: .failure) {
                 var d = MoveOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
@@ -340,7 +341,7 @@ extension `Dictionary.Ordered Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read at the count stops the process on the shared column`() async {
             await #expect(processExitsWith: .failure) {
                 var d = CoWOrdered<Int, Int>(minimumCapacity: .init(clamping: 4))
