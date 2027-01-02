@@ -632,18 +632,18 @@ extension `Dictionary Model Tests`.`Dictionary Model`.Unit {
                 minimumCapacity: .init(clamping: Index<__DictionaryEntry<TrackedKey, Int>>.Count(4))
             )
             dictionary.insert(
-                key: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(UInt(7)), group: 1, census: census)),
+                key: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(7), group: 1, census: census)),
                 value: 100
             )
             let displaced = dictionary.insert(
-                key: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(UInt(7)), group: 1, census: census)),
+                key: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(7), group: 1, census: census)),
                 value: 200
             )
             #expect(displaced == 100)
             let diedMid = census.died.sorted()
             #expect(diedMid == [1])
             let read = dictionary.peek(
-                forKey: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(UInt(7)), group: 1, census: census))
+                forKey: TrackedKey(tracked: Model.Element.Tracked(id: Ordinal(7), group: 1, census: census))
             ) { (value: borrowing Int) in
                 copy value
             }

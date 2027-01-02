@@ -36,8 +36,8 @@
         @Test
         func `Dictionary Ordered counted by hand`() {
             let sixteen = Index<__DictionaryEntry<Int, Int>>.Count(16)
-            let first = Index<__DictionaryEntry<Int, Int>>(Ordinal(0))
-            let second = Index<__DictionaryEntry<Int, Int>>(Ordinal(1))
+            let first = Index<__DictionaryEntry<Int, Int>>(0)
+            let second = Index<__DictionaryEntry<Int, Int>>(1)
             var unique = Unique(minimumCapacity: .init(clamping: sixteen))
             var shared = Shared(minimumCapacity: .init(clamping: sixteen))
             for key in 1...4 {
